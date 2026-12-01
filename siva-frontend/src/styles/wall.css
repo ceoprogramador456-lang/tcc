@@ -1,0 +1,66 @@
+/*
+  Parede 3D de cartões (Trama DS): colunas inclinadas em perspectiva que descem sem parar.
+  Cada coluna repete a lista duas vezes e anda metade do caminho, então o laço é contínuo.
+  Só transform; com movimento reduzido tudo fica parado.
+*/
+.trp-wall-stage {
+  perspective: 1400px;
+  perspective-origin: 50% 40%;
+}
+
+.trp-wall {
+  position: absolute;
+  inset: -35% -25%;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  transform: rotateX(24deg) rotateY(-16deg) rotateZ(12deg);
+  transform-style: preserve-3d;
+}
+
+.trp-wall-col {
+  width: 260px;
+  flex-shrink: 0;
+}
+
+.trp-wall-track {
+  display: flex;
+  flex-direction: column;
+  animation: trp-wall-down var(--wall-duration, 60s) linear infinite;
+  animation-delay: var(--wall-delay, 0s);
+  will-change: transform;
+}
+
+/* Colunas alternadas: umas descem e outras sobem. */
+.trp-wall-col[data-direction='up'] .trp-wall-track {
+  animation-direction: reverse;
+}
+
+/* Passar o mouse numa coluna para só ela. */
+.trp-wall-col:hover .trp-wall-track {
+  animation-play-state: paused;
+}
+
+/* Cada cartão leva o espaçamento no próprio corpo, para a metade da trilha medir exatamente 50%. */
+.trp-wall-item {
+  padding-bottom: 20px;
+}
+
+@keyframes trp-wall-down {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trp-wall-track {
+    animation: none;
+  }
+}
+
+.reduce-motion .trp-wall-track {
+  animation: none;
+}

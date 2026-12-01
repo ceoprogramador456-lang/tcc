@@ -1,0 +1,184 @@
+/*
+  Primitivas de movimento (Trama DS).
+  Regras: só transform, opacity e filter; entrada até 180 ms, saída mais curta e discreta;
+  curvas próprias (nunca `ease`); só indicadores de espera se repetem; movimento reduzido zera tudo.
+*/
+
+:root {
+  --trp-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --trp-ease-move: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes trp-m-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes trp-m-slide {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+
+/* Esqueleto: um feixe de luz cruza o bloco da esquerda para a direita. */
+@keyframes trp-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Entrada escalonada de cartões: cada um sobe um pouco depois do anterior (--i). */
+.trp-enter {
+  animation: trp-m-in 320ms var(--trp-ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+
+/* Esqueleto: o único movimento que se repete. Só transform, sem repintar o bloco. */
+.trp-skel {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-tertiary);
+}
+
+.trp-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, var(--skel-shine) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: trp-shimmer 1.4s var(--trp-ease-move) infinite;
+}
+
+/* Progresso */
+.trp-meter {
+  --trp-meter-color: var(--accent-9);
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg-quaternary);
+}
+
+.trp-meter.is-sm {
+  height: 4px;
+}
+
+.trp-meter.is-md {
+  height: 6px;
+}
+
+.trp-meter.is-success {
+  --trp-meter-color: var(--tag-green-text);
+}
+
+.trp-meter.is-warning {
+  --trp-meter-color: var(--tag-orange-text);
+}
+
+.trp-meter.is-danger {
+  --trp-meter-color: var(--tag-red-text);
+}
+
+.trp-meter-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--trp-meter-color);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms var(--trp-ease-move);
+}
+
+.trp-meter[data-indeterminate] .trp-meter-fill {
+  width: 38%;
+  transform: none;
+  animation: trp-m-slide 1.3s var(--trp-ease-move) infinite;
+}
+
+/* Número com dígitos que rolam (odômetro). */
+.trp-roll {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+}
+
+.trp-roll-face {
+  display: inline-flex;
+  align-items: flex-start;
+  height: 1.15em;
+  overflow: hidden;
+  line-height: 1.15;
+}
+
+.trp-roll-digit {
+  display: inline-block;
+  height: 1.15em;
+  overflow: hidden;
+}
+
+.trp-roll-strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d, 0) * -1.15em));
+  transition: transform 900ms var(--trp-ease-out) calc(var(--roll-order, 0) * 45ms);
+}
+
+.trp-roll-strip > span,
+.trp-roll-char {
+  display: block;
+  height: 1.15em;
+  line-height: 1.15;
+}
+
+.trp-roll-char {
+  display: inline-block;
+}
+
+/* Movimento reduzido (aparelho ou escolha em Configurações): sem deslocamento e sem repetição. */
+@media (prefers-reduced-motion: reduce) {
+  .trp-enter,
+  .trp-bento-tile {
+    animation: none !important;
+  }
+
+  .trp-skel::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  .trp-meter-fill,
+  .trp-roll-strip {
+    transition: none;
+  }
+
+  .trp-meter[data-indeterminate] .trp-meter-fill {
+    animation: none;
+  }
+}
+
+.reduce-motion .trp-enter,
+.reduce-motion .trp-bento-tile {
+  animation: none !important;
+}
+
+.reduce-motion .trp-skel::after {
+  animation: none;
+  opacity: 0;
+}
+
+.reduce-motion .trp-meter-fill,
+.reduce-motion .trp-roll-strip {
+  transition: none;
+}
+
+.reduce-motion .trp-meter[data-indeterminate] .trp-meter-fill {
+  animation: none;
+}

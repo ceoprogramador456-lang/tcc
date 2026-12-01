@@ -11,8 +11,9 @@ export interface BrandLogoProps {
 /**
  * Logotipo do SIVA.
  *
- * O arquivo original (`assets/logo.png`) é recortado apenas nas margens
- * transparentes — a arte da marca não é alterada.
+ * O arquivo original (`assets/logo.png`) é recortado apenas nas margens transparentes — a arte
+ * da marca não é alterada. A arte é branca: no tema claro ela é escurecida por filtro
+ * (`brightness-0`) para manter contraste sobre a superfície clara; no tema escuro fica como está.
  */
 export function BrandLogo({ className, alt = 'SIVA', loading = 'eager' }: BrandLogoProps) {
   return (
@@ -23,7 +24,7 @@ export function BrandLogo({ className, alt = 'SIVA', loading = 'eager' }: BrandL
       height={577}
       loading={loading}
       decoding="async"
-      className={cn('h-8 w-auto', className)}
+      className={cn('h-8 w-auto brightness-0 dark:brightness-100', className)}
     />
   );
 }

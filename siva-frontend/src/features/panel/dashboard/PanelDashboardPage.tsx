@@ -2,17 +2,19 @@ import { Activity, Bell, Radio, RefreshCw, Wrench } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { AlertMessage } from '../../../components/ui/AlertMessage';
+import { BentoGrid, BentoRow, BentoStat, BentoTile } from '../../../components/ui/Bento';
 import { Button } from '../../../components/ui/Button';
-import { LoadingBlock } from '../../../components/ui/LoadingBlock';
+import { buttonStyles } from '../../../components/ui/button-styles';
+import { Progress } from '../../../components/ui/Progress';
+import { Tag } from '../../../components/ui/Tag';
 import { useAsyncData } from '../../../hooks/use-async-data';
 import { dashboardService } from '../../../services/dashboard/dashboard.service';
-import { formatDateTime } from '../../../utils/format';
+import { formatDateTime, formatMetric } from '../../../utils/format';
 import { useAuthenticatedSession } from '../../auth/hooks/use-authenticated-session';
 import { PanelTopbar } from '../layout/PanelTopbar';
 import { usePanelLayout } from '../layout/panel-layout-context';
 import { usePanelScope } from '../hooks/use-panel-scope';
 import { ActivityFeed } from './components/ActivityFeed';
-import { MetricCard } from './components/MetricCard';
 
 export default function PanelDashboardPage() {
   const { openMenu } = usePanelLayout();
@@ -29,6 +31,11 @@ export default function PanelDashboardPage() {
 
   if (!session) return null;
 
+  const scope = empresaId ? `?empresaId=${empresaId}` : '';
+  const devicesOffline = data ? Math.max(0, data.esp32.total - data.esp32.online) : 0;
+  const devicesOnlinePercent =
+    data && data.esp32.total > 0 ? Math.round((data.esp32.online / data.esp32.total) * 100) : 0;
+
   return (
     <>
       <PanelTopbar
@@ -37,9 +44,9 @@ export default function PanelDashboardPage() {
         onOpenMenu={openMenu}
         showScopeSelector
         actions={
-          <Button variant="outline" onClick={reload} disabled={isLoading}>
+          <Button variant="secondary" onClick={reload} disabled={isLoading}>
             <RefreshCw
-              className={isLoading ? 'size-4 animate-spin' : 'size-4'}
+              className={isLoading ? 'size-3.5 animate-spin' : 'size-3.5'}
               aria-hidden="true"
             />
             Atualizar
@@ -47,7 +54,7 @@ export default function PanelDashboardPage() {
         }
       />
 
-      <div className="space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-10">
         {error ? (
           <AlertMessage tone="danger" title="Não foi possível carregar o painel">
             {error}
@@ -55,151 +62,149 @@ export default function PanelDashboardPage() {
         ) : null}
 
         {isLoading && !data ? (
-          <LoadingBlock label="Carregando indicadores…" />
+          <BentoGrid>
+            {[0, 1, 2, 3].map((index) => (
+              <BentoTile key={index} index={index} loading>
+                {null}
+              </BentoTile>
+            ))}
+          </BentoGrid>
         ) : data ? (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Monitoramento da operação
-                </p>
-                <p className="mt-1 text-sm text-slate-700">
-                  Últimas 24 horas · atualizado em {formatDateTime(data.periodo.fim)}
-                </p>
-              </div>
-              <Link
-                to={`/painel/setores${empresaId ? `?empresaId=${empresaId}` : ''}`}
-                className="rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800"
-              >
-                Consultar setores
-              </Link>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <MetricCard
+            <BentoGrid>
+              <BentoTile span={4} index={0}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-medium text-ink-tertiary">Monitoramento da operação</p>
+                    <p className="mt-0.5 text-base text-ink">
+                      Últimas 24 horas · atualizado em {formatDateTime(data.periodo.fim)}
+                    </p>
+                  </div>
+                  <Link to={`/painel/setores${scope}`} className={buttonStyles('primary')}>
+                    Consultar setores
+                  </Link>
+                </div>
+              </BentoTile>
+
+              <BentoStat
+                index={1}
                 label="Vazão atual"
-                value={data.consumoAtual?.valor ?? null}
-                unit={data.consumoAtual?.unidade}
                 icon={Activity}
-                tone="brand"
-                emptyMessage="Sem leituras no período"
-                hint={
+                value={data.consumoAtual ? formatMetric(data.consumoAtual.valor) : null}
+                unit={data.consumoAtual?.unidade}
+                emptyText="Sem leituras no período"
+                note={
                   data.consumoAtual?.atualizadoEm
                     ? `Última leitura ${formatDateTime(data.consumoAtual.atualizadoEm)}`
                     : 'Somando a vazão dos sensores ativos'
                 }
+                testId="metric-vazão-atual"
               />
 
-              <MetricCard
+              <BentoStat
+                index={2}
                 label="Volume nas últimas 24 h"
-                value={data.consumoDiario?.valor ?? null}
-                unit={data.consumoDiario?.unidade}
                 icon={Activity}
-                emptyMessage="Sem leituras no período"
-                hint="Volume integrado nas últimas 24 h"
+                value={data.consumoDiario ? formatMetric(data.consumoDiario.valor) : null}
+                unit={data.consumoDiario?.unidade}
+                emptyText="Sem leituras no período"
+                note="Volume integrado nas últimas 24 h"
+                testId="metric-volume-nas-últimas-24-h"
               />
 
-              <MetricCard
+              <BentoStat
+                index={3}
                 label="Sensores habilitados"
-                value={data.sensores.ativos}
                 icon={Radio}
-                hint={`${data.sensores.total} sensor(es) cadastrados`}
+                value={formatMetric(data.sensores.ativos)}
+                note={`${data.sensores.total} sensor(es) cadastrados`}
+                testId="metric-sensores-habilitados"
               />
 
               {data.alertas.disponivel ? (
-                <MetricCard
+                <BentoStat
+                  index={4}
                   label="Alertas"
-                  value={data.alertas.disponivel ? data.alertas.total : null}
                   icon={Bell}
-                  emptyMessage="Detecção não disponível"
-                  hint="Ocorrências identificadas no monitoramento"
+                  value={data.alertas.total === null ? null : formatMetric(data.alertas.total)}
+                  emptyText="Detecção não disponível"
+                  note="Ocorrências identificadas no monitoramento"
+                  testId="metric-alertas"
                 />
               ) : null}
 
-              <MetricCard
-                label="Manutenções Pendentes"
-                value={data.manutencoes.pendentes}
+              <BentoStat
+                index={5}
+                label="Manutenções pendentes"
                 icon={Wrench}
-                hint={`${data.manutencoes.total} manutenção(ões) registrada(s)`}
+                value={formatMetric(data.manutencoes.pendentes)}
+                note={`${data.manutencoes.total} manutenção(ões) registrada(s)`}
+                testId="metric-manutenções-pendentes"
               />
-            </div>
 
-            {data.sensores.semLeituraNoPeriodo > 0 ? (
-              <AlertMessage tone="warning" title="Sensores sem leitura recente">
-                {data.sensores.semLeituraNoPeriodo} sensor(es) ativo(s) não reportaram leitura nas
-                últimas 24 h e não entram no cálculo de consumo.
-              </AlertMessage>
-            ) : null}
-            <section className="rounded-xl border border-slate-200 bg-white p-5">
-              <h2 className="font-display text-lg font-bold text-slate-900">Pontos de atenção</h2>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <Link
-                  to={`/painel/sensores${empresaId ? `?empresaId=${empresaId}` : ''}`}
-                  className="rounded-lg border border-slate-200 p-4 transition hover:border-sky-500 hover:bg-sky-50"
-                >
-                  <span className="block text-sm font-semibold text-slate-900">
+              {data.sensores.semLeituraNoPeriodo > 0 ? (
+                <div className="trp-enter col-span-full" style={{ '--i': 6 } as React.CSSProperties}>
+                  <AlertMessage tone="warning" title="Sensores sem leitura recente">
+                    {data.sensores.semLeituraNoPeriodo} sensor(es) ativo(s) não reportaram leitura
+                    nas últimas 24 h e não entram no cálculo de consumo.
+                  </AlertMessage>
+                </div>
+              ) : null}
+
+              <ActivityFeed atividades={data.atividades} index={7} span={2} rows={2} />
+
+              <BentoTile title="Pontos de atenção" span={2} index={8} bare labelledBy="pontos-atencao">
+                <ul className="trp-bento-list pb-3">
+                  <BentoRow
+                    to={`/painel/sensores${scope}`}
+                    sub="Consulte os pontos de medição e seus vínculos"
+                    end={
+                      <Tag color={data.sensores.semLeituraNoPeriodo > 0 ? 'orange' : 'green'} size="sm">
+                        {data.sensores.semLeituraNoPeriodo}
+                      </Tag>
+                    }
+                  >
                     {data.sensores.semLeituraNoPeriodo} sensores habilitados sem leitura em 24 h
-                  </span>
-                  <span className="mt-1 block text-sm text-slate-600">
-                    Consulte os pontos de medição e seus vínculos →
-                  </span>
-                </Link>
-                <Link
-                  to={`/painel/esp32${empresaId ? `?empresaId=${empresaId}` : ''}`}
-                  className="rounded-lg border border-slate-200 p-4 transition hover:border-sky-500 hover:bg-sky-50"
-                >
-                  <span className="block text-sm font-semibold text-slate-900">
-                    {Math.max(0, data.esp32.total - data.esp32.online)} dispositivos sem leitura nos
-                    últimos 10 min
-                  </span>
-                  <span className="mt-1 block text-sm text-slate-600">
-                    Consulte os aparelhos e verifique a comunicação →
-                  </span>
-                </Link>
-              </div>
-            </section>
+                  </BentoRow>
+                  <BentoRow
+                    to={`/painel/esp32${scope}`}
+                    sub="Consulte os aparelhos e verifique a comunicação"
+                    end={
+                      <Tag color={devicesOffline > 0 ? 'orange' : 'green'} size="sm">
+                        {devicesOffline}
+                      </Tag>
+                    }
+                  >
+                    {devicesOffline} dispositivos sem leitura nos últimos 10 min
+                  </BentoRow>
+                </ul>
+              </BentoTile>
 
-            <div className="grid gap-6 lg:grid-cols-3">
-              <div className="lg:col-span-2">
-                <ActivityFeed atividades={data.atividades} />
-              </div>
+              <BentoTile title="Comunicação dos dispositivos" index={9} labelledBy="comunicacao">
+                <p className="text-base text-ink-secondary">
+                  {data.esp32.online} de {data.esp32.total} dispositivo(s) reportaram leitura nos
+                  últimos 10 minutos.
+                </p>
+                <Progress
+                  className="mt-3"
+                  label="Dispositivos com leitura recente"
+                  value={devicesOnlinePercent}
+                  tone={devicesOffline > 0 ? 'warning' : 'success'}
+                />
+              </BentoTile>
 
-              <div className="space-y-6">
-                <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <h2 className="font-display text-base font-bold text-slate-900">
-                    Comunicação dos dispositivos
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-500">
-                    {data.esp32.online} de {data.esp32.total} dispositivo(s) reportaram leitura nos
-                    últimos 10 minutos.
-                  </p>
-                  <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full bg-dodger-blue transition-[width] duration-500"
-                      style={{
-                        width: `${
-                          data.esp32.total > 0
-                            ? Math.round((data.esp32.online / data.esp32.total) * 100)
-                            : 0
-                        }%`,
-                      }}
-                    />
-                  </div>
-                </section>
-
-                <section className="rounded-xl border border-slate-200 bg-siva-900 p-5 shadow-sm">
-                  <h2 className="font-display text-base font-bold text-white">Período analisado</h2>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                    Os indicadores cobrem as leituras entre{' '}
-                    <span className="text-white">{formatDateTime(data.periodo.inicio)}</span> e{' '}
-                    <span className="text-white">{formatDateTime(data.periodo.fim)}</span>.
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                    Vazão (L/min) indica o ritmo do fluxo. Volume (L) indica a quantidade de água
-                    consumida no período. Sem leitura não significa consumo zero.
-                  </p>
-                </section>
-              </div>
-            </div>
+              <BentoTile title="Período analisado" index={10} labelledBy="periodo">
+                <p className="text-base text-ink-secondary">
+                  Os indicadores cobrem as leituras entre{' '}
+                  <span className="font-medium text-ink">{formatDateTime(data.periodo.inicio)}</span>{' '}
+                  e <span className="font-medium text-ink">{formatDateTime(data.periodo.fim)}</span>.
+                </p>
+                <p className="mt-2 text-sm text-ink-tertiary">
+                  Vazão (L/min) indica o ritmo do fluxo. Volume (L) indica a quantidade de água
+                  consumida no período. Sem leitura não significa consumo zero.
+                </p>
+              </BentoTile>
+            </BentoGrid>
           </>
         ) : null}
       </div>

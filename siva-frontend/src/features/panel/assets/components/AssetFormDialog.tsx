@@ -89,6 +89,7 @@ function AssetFormDialogBody({ open, asset, sectors, onClose, onSubmit }: AssetF
 
   return (
     <Modal
+      placement="right"
       open={open}
       onClose={onClose}
       title={isEditing ? 'Editar equipamento' : 'Cadastrar equipamento'}
@@ -99,10 +100,10 @@ function AssetFormDialogBody({ open, asset, sectors, onClose, onSubmit }: AssetF
       }
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={isSaving}>
+          <Button variant="secondary" onClick={onClose} disabled={isSaving}>
             Cancelar
           </Button>
-          <Button onClick={() => void handleSubmit()} disabled={isSaving}>
+          <Button onClick={() => void handleSubmit()} loading={isSaving}>
             {isSaving ? 'Salvando…' : isEditing ? 'Salvar alterações' : 'Cadastrar ativo'}
           </Button>
         </>

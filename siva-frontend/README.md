@@ -13,8 +13,8 @@ operacional — todos ligados à API real do back-end.
 | Tailwind CSS | 4 (`@tailwindcss/vite`) |
 | React Router | 7 |
 | Lucide React | 1 (ícones) |
-| Motion | 13 (CountUp dos indicadores e lista animada de atividades) |
-| Fontsource | Inter (texto) + Manrope (títulos) |
+| Motion | 13 (lista animada de atividades e diálogos) |
+| Fontsource | Inter |
 | Oxlint | lint |
 
 ## Como rodar
@@ -124,14 +124,16 @@ Regras de negócio replicadas no front (o back-end continua sendo a fonte da ver
 
 ```text
 src/
-  components/   # brand (logo) e ui (Button, DataTable, Modal, FormField, Pagination, ...)
+  components/   # brand (logo), shell (sidebar/topbar) e ui (Trama DS: Button, Card, DataTable, Modal, Bento, ...)
   config/       # env (URL da API)
   features/
     admin/      # área administrativa (layout, guard, dashboard, empresas, usuários)
     auth/       # contexto, hooks, componentes e persistência da sessão
     landing/    # seções da página inicial
     panel/      # área operacional (layout, guard, dashboard, setores, ativos, esp32, sensores)
-  hooks/        # use-async-data, use-count-up
+  hooks/        # use-async-data, use-theme
+  styles/       # motion.css (primitivas de movimento) e bento.css (grade de cartões)
+  theme/        # tema claro/escuro (preferência, persistência, aplicação)
   pages/        # LandingPage, LoginPage, ForbiddenPage, NotFoundPage
   services/
     api/        # cliente HTTP (fetch + normalização de erro)
@@ -143,25 +145,49 @@ src/
 A área administrativa e a operacional são carregadas sob demanda (`React.lazy`), isolando as
 tabelas e as animações do bundle público.
 
-## Identidade visual
+## Design system (Trama DS)
 
-Tokens centralizados em `src/index.css` (`@theme`, Tailwind CSS 4):
+O front-end segue o **Trama Design System** (TRP Imports). Camadas: tokens → primitivos →
+componentes → telas; cada camada só usa a de baixo. Nenhuma tela usa cor literal.
 
-| Token | Hex | Uso |
-|---|---|---|
-| `yale-blue` | `#00487C` | azul institucional |
-| `cool-sky` | `#4BB3FD` | destaques e links sobre fundo escuro |
-| `blue-slate` | `#3E6680` | neutros |
-| `dodger-blue` | `#0496FF` | botões principais |
-| `bright-teal-blue` | `#027BCE` | elementos interativos e foco |
+### Tokens (`src/index.css`)
 
-A escala `siva-50…950` deriva as superfícies escuras e neutras.
+- **Superfícies em degraus**: `shell` (fundo do app) → `paper` (página) → `paper2` (cartão/bloco) →
+  `paper3`/`paper4` (poço/realce). Profundidade vem do contraste e da borda de 1 px; **sombra só em
+  diálogo e menu**.
+- **Texto**: `ink`, `ink-secondary`, `ink-tertiary` (4,5:1), `ink-light` (placeholder/ícone).
+- **Linhas**: `line`, `line-strong` (campos/botões), `line-light` (divisores internos).
+- **Cor de ação única**: `accent` (`#4662d5`), `accent-hover`, `accent-text`; vale para o botão
+  principal, links e foco (anel de 2 px). Verde, laranja, vermelho, azul etc. só com significado, em
+  pares fundo + texto: `tag-green-*`, `tag-orange-*`, `tag-red-*`, `tag-blue-*`, `tag-gray-*`…
+- **Escala**: texto 11/12/**13**/16/20/24/32/40/52 px (`text-xs` … `text-5xl`), controle de 32 px,
+  raio 4 px (controles) e 8 px (cartões). Fonte Inter 400/500/600.
+- **Tema claro e escuro**: classe `.light` / `.dark` no `<html>`. A preferência (`light`, `dark` ou
+  sistema) fica em `localStorage` (`siva.theme`), com fallback se o armazenamento falhar, e é
+  aplicada antes do primeiro render (`src/theme/init-theme.ts`). Botão de alternância no cabeçalho
+  (`ThemeToggle`). A landing é sempre escura.
+
+### Componentes (`src/components/ui`)
+
+`Button` (+ `buttonStyles`), `IconButton`, `Tag`/`Badge`, `Card`, `DataTable`, `Pagination`,
+`EmptyState`, `AlertMessage`, `LoadingBlock` e `Skeleton*` (esqueleto, o único movimento que se
+repete), `Progress`, `RollingNumber` (número que rola), `Modal`/`ConfirmDialog`, campos
+(`FormField`, `NativeSelect`, `form-styles`), `Bento` (`BentoGrid`, `BentoTile`, `BentoStat`,
+`BentoLink`, `BentoRow`) e `ThemeToggle`. O shell das áreas autenticadas está em
+`src/components/shell` (`AppShell`, `AppSidebar`, `AppTopbar`).
+
+### Movimento e acessibilidade
+
+Movimento curto (≤ 320 ms), sem mola; entrada escalonada dos cartões; `prefers-reduced-motion`
+desliga animações e transições (CSS global + `useReducedMotion`). Foco visível em todos os
+controles, rótulos e erros associados nos campos, link "Ir para o conteúdo" no shell.
 
 ## Identidade (logo)
 
 - `assets/logo.png` — arquivo original fornecido (1024×1024, RGBA).
 - `src/assets/siva-logo.png` — mesmo arquivo com as margens transparentes
-  removidas (recorte de bounding box do canal alfa; a arte não foi alterada).
+  removidas (recorte de bounding box do canal alfa; a arte não foi alterada). A arte é branca: no
+  tema claro o `BrandLogo` a escurece por filtro CSS; no escuro fica como está.
 - `public/siva-logo.png` — favicon quadrado (256×256) recortado da gota da marca.
 
 ## Observações de operação

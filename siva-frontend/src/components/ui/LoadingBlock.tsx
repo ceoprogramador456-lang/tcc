@@ -1,24 +1,35 @@
-import { LoaderCircle } from 'lucide-react';
-
 import { cn } from '../../utils/cn';
+import { SkeletonList, SkeletonTable, SkeletonText } from './Skeleton';
 
 interface LoadingBlockProps {
+  /** Texto lido por leitores de tela. */
   label?: string;
   className?: string;
+  /** Formato do esqueleto: `table` para tabelas, `list` para listas, `lines` para o resto. */
+  variant?: 'lines' | 'table' | 'list';
   /** Altura mínima do bloco, para manter o layout estável durante o carregamento. */
   minHeight?: string;
 }
 
-export function LoadingBlock({ label = 'Carregando…', className, minHeight = '16rem' }: LoadingBlockProps) {
+/** Estado de carregamento: esqueleto no formato do conteúdo (no lugar de um spinner solto). */
+export function LoadingBlock({
+  label = 'Carregando…',
+  className,
+  variant = 'lines',
+  minHeight,
+}: LoadingBlockProps) {
   return (
     <div
       role="status"
       aria-live="polite"
-      className={cn('flex flex-col items-center justify-center gap-3 text-slate-500', className)}
-      style={{ minHeight }}
+      aria-busy="true"
+      className={cn('w-full', variant === 'lines' && 'px-6 py-8', variant === 'list' && 'p-5', className)}
+      style={minHeight ? { minHeight } : undefined}
     >
-      <LoaderCircle className="size-6 animate-spin text-bright-teal-blue" aria-hidden="true" />
-      <span className="text-sm">{label}</span>
+      <span className="sr-only">{label}</span>
+      {variant === 'table' ? <SkeletonTable /> : null}
+      {variant === 'list' ? <SkeletonList /> : null}
+      {variant === 'lines' ? <SkeletonText lines={4} className="mx-auto max-w-xl" /> : null}
     </div>
   );
 }

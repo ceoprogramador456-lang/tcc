@@ -1,11 +1,10 @@
 import { Building, Radio, RefreshCw, Users, Waypoints } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
-import { Link } from 'react-router-dom';
 
 import { AlertMessage } from '../../../components/ui/AlertMessage';
+import { BentoGrid, BentoLink, BentoStat, BentoTile } from '../../../components/ui/Bento';
 import { Button } from '../../../components/ui/Button';
-import { LoadingBlock } from '../../../components/ui/LoadingBlock';
-import { StatCard } from '../../../components/ui/StatCard';
+import { Progress } from '../../../components/ui/Progress';
+import { RollingNumber } from '../../../components/ui/RollingNumber';
 import { useAsyncData } from '../../../hooks/use-async-data';
 import { formatNumber } from '../../../utils/format';
 import { dashboardService } from '../../../services/dashboard/dashboard.service';
@@ -25,7 +24,6 @@ const FUNCIONARIO_CARDS = [
 export default function AdminDashboardPage() {
   const { openMenu } = useAdminLayout();
   const session = useAuthenticatedSession();
-  const prefersReducedMotion = useReducedMotion();
 
   const { data, isLoading, error, reload } = useAsyncData(() => {
     if (!session) return Promise.reject(new Error('Sessão expirada.'));
@@ -34,6 +32,11 @@ export default function AdminDashboardPage() {
 
   if (!session) return null;
 
+  const activePercent =
+    data && data.funcionarios.total > 0
+      ? Math.round((data.funcionarios.ativos / data.funcionarios.total) * 100)
+      : 0;
+
   return (
     <>
       <AdminTopbar
@@ -41,9 +44,9 @@ export default function AdminDashboardPage() {
         description="Gerencie empresas clientes e contas de acesso ao SIVA"
         onOpenMenu={openMenu}
         actions={
-          <Button variant="outline" onClick={reload} disabled={isLoading}>
+          <Button variant="secondary" onClick={reload} disabled={isLoading}>
             <RefreshCw
-              className={isLoading ? 'size-4 animate-spin' : 'size-4'}
+              className={isLoading ? 'size-3.5 animate-spin' : 'size-3.5'}
               aria-hidden="true"
             />
             Atualizar
@@ -51,27 +54,24 @@ export default function AdminDashboardPage() {
         }
       />
 
-      <div className="space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <section className="grid gap-4 sm:grid-cols-2" aria-label="Atalhos de administração">
-          <Link
-            to="/admin/empresas"
-            className="rounded-xl border border-sky-200 bg-sky-50 p-5 transition hover:border-sky-500"
-          >
-            <h2 className="text-lg font-bold text-slate-900">Empresas clientes →</h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Cadastre empresas, consulte a equipe e abra o monitoramento de cada cliente.
-            </p>
-          </Link>
-          <Link
-            to="/admin/usuarios"
-            className="rounded-xl border border-slate-200 bg-white p-5 transition hover:border-sky-500"
-          >
-            <h2 className="text-lg font-bold text-slate-900">Usuários e acessos →</h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Defina quem pode entrar, a empresa vinculada e as permissões de cada conta.
-            </p>
-          </Link>
+      <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-10">
+        <section aria-label="Atalhos de administração">
+          <BentoGrid>
+            <BentoLink
+              index={0}
+              to="/admin/empresas"
+              title="Empresas clientes"
+              description="Cadastre empresas, consulte a equipe e abra o monitoramento de cada cliente."
+            />
+            <BentoLink
+              index={1}
+              to="/admin/usuarios"
+              title="Usuários e acessos"
+              description="Defina quem pode entrar, a empresa vinculada e as permissões de cada conta."
+            />
+          </BentoGrid>
         </section>
+
         {error ? (
           <AlertMessage tone="danger" title="Não foi possível carregar o resumo">
             {error}
@@ -79,93 +79,87 @@ export default function AdminDashboardPage() {
         ) : null}
 
         {isLoading && !data ? (
-          <LoadingBlock label="Carregando indicadores…" />
+          <BentoGrid>
+            {[0, 1, 2, 3].map((index) => (
+              <BentoTile key={index} index={index} loading>
+                {null}
+              </BentoTile>
+            ))}
+          </BentoGrid>
         ) : data ? (
-          <>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {[
-                {
-                  label: 'Empresas',
-                  value: data.nEmpresas,
-                  icon: Building,
-                  hint: 'Empresas cadastradas',
-                },
-                {
-                  label: 'Funcionários',
-                  value: data.nFuncionarios,
-                  icon: Users,
-                  hint: 'Contas de acesso',
-                },
-                {
-                  label: 'Sensores',
-                  value: data.nSensores,
-                  icon: Radio,
-                  hint: 'Pontos de medição',
-                },
-                {
-                  label: 'Dispositivos',
-                  value: data.nEsp32,
-                  icon: Waypoints,
-                  hint: 'Dispositivos IoT',
-                },
-              ].map((card, index) => (
-                <motion.div
-                  key={card.label}
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25, delay: prefersReducedMotion ? 0 : index * 0.05 }}
-                >
-                  <StatCard
-                    label={card.label}
-                    value={formatNumber(card.value)}
-                    icon={card.icon}
-                    hint={card.hint}
-                  />
-                </motion.div>
-              ))}
-            </div>
+          <BentoGrid>
+            <BentoStat
+              index={2}
+              label="Empresas"
+              icon={Building}
+              value={formatNumber(data.nEmpresas)}
+              note="Empresas cadastradas"
+            />
+            <BentoStat
+              index={3}
+              label="Funcionários"
+              icon={Users}
+              value={formatNumber(data.nFuncionarios)}
+              note="Contas de acesso"
+            />
+            <BentoStat
+              index={4}
+              label="Sensores"
+              icon={Radio}
+              value={formatNumber(data.nSensores)}
+              note="Pontos de medição"
+            />
+            <BentoStat
+              index={5}
+              label="Dispositivos"
+              icon={Waypoints}
+              value={formatNumber(data.nEsp32)}
+              note="Dispositivos IoT"
+            />
 
-            <div className="grid gap-6 lg:grid-cols-3">
-              <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
-                <h2 className="font-display text-lg font-bold text-slate-900">
-                  Distribuição de funcionários
-                </h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Distribuição dos perfis e situação das contas de acesso.
-                </p>
+            <BentoTile
+              title="Distribuição de funcionários"
+              labelledBy="distribuicao-funcionarios"
+              span={3}
+              index={6}
+            >
+              <p className="-mt-1 text-base text-ink-tertiary">
+                Distribuição dos perfis e situação das contas de acesso.
+              </p>
 
-                <dl className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {FUNCIONARIO_CARDS.map((item) => (
-                    <div
-                      key={item.key}
-                      className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3"
-                    >
-                      <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        {item.label}
-                      </dt>
-                      <dd className="mt-1 font-display text-2xl font-extrabold text-slate-900">
-                        {formatNumber(data.funcionarios[item.key])}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
+              <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {FUNCIONARIO_CARDS.map((item) => (
+                  <div key={item.key} className="py-2.5">
+                    <dt className="text-sm text-ink-tertiary">{item.label}</dt>
+                    <dd className="mt-0.5 text-2xl font-semibold text-ink">
+                      <RollingNumber value={formatNumber(data.funcionarios[item.key])} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
 
-              <section className="rounded-xl border border-slate-200 bg-siva-900 p-5 shadow-sm">
-                <h2 className="font-display text-lg font-bold text-white">
-                  Como ler estes números
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                  Abra Empresas para organizar os clientes e consultar sua operação. Em Usuários e
-                  acessos, gerencie as contas e os perfis de cada empresa.
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-slate-400">
-                  Um usuário <strong className="text-slate-200">inativo</strong> continua vinculado
-                  ao histórico, mas não consegue entrar no sistema.
-                </p>
-              </section>
-            </div>
-          </>
+              <div className="mt-4">
+                <div className="mb-1.5 flex items-center justify-between text-sm text-ink-tertiary">
+                  <span>Contas ativas</span>
+                  <span>
+                    {data.funcionarios.ativos} de {data.funcionarios.total}
+                  </span>
+                </div>
+                <Progress label="Contas de acesso ativas" value={activePercent} tone="success" />
+              </div>
+            </BentoTile>
+
+            <BentoTile title="Como ler estes números" labelledBy="como-ler" index={7}>
+              <p className="text-base text-ink-secondary">
+                Abra Empresas para organizar os clientes e consultar sua operação. Em Usuários e
+                acessos, gerencie as contas e os perfis de cada empresa.
+              </p>
+              <p className="mt-2 text-sm text-ink-tertiary">
+                Um usuário <strong className="font-medium text-ink-secondary">inativo</strong>{' '}
+                continua vinculado ao histórico, mas não consegue entrar no sistema.
+              </p>
+            </BentoTile>
+          </BentoGrid>
         ) : null}
       </div>
     </>

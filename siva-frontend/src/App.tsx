@@ -10,6 +10,7 @@ import { RequireCompanyManager } from './features/panel/guards/RequireCompanyMan
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
+import ShowcasePage from './pages/ShowcasePage';
 
 /**
  * Áreas carregadas sob demanda: as telas públicas (landing e login) não
@@ -30,6 +31,8 @@ const UsersPage = lazy(() =>
   import('./features/admin/users/UsersPage').then((m) => ({ default: m.default })),
 );
 const CompanyUsersPage = lazy(() => import('./features/panel/users/CompanyUsersPage'));
+const AdminSettingsPage = lazy(() => import('./features/admin/settings/AdminSettingsPage'));
+const PanelSettingsPage = lazy(() => import('./features/panel/settings/PanelSettingsPage'));
 
 const PanelDashboardPage = lazy(() =>
   import('./features/panel/dashboard/PanelDashboardPage').then((m) => ({ default: m.default })),
@@ -60,6 +63,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/vitrine" element={<ShowcasePage />} />
 
       {/* Área administrativa — perfil ADMIN. */}
       <Route
@@ -99,6 +103,14 @@ export default function App() {
           element={
             <Suspense fallback={<Fallback />}>
               <UsersPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="configuracoes"
+          element={
+            <Suspense fallback={<Fallback />}>
+              <AdminSettingsPage />
             </Suspense>
           }
         />
@@ -160,6 +172,14 @@ export default function App() {
           element={
             <Suspense fallback={<Fallback />}>
               <PanelSensorsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="configuracoes"
+          element={
+            <Suspense fallback={<Fallback />}>
+              <PanelSettingsPage />
             </Suspense>
           }
         />

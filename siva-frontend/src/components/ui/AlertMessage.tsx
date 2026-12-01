@@ -5,11 +5,12 @@ import { cn } from '../../utils/cn';
 
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger';
 
-const TONES: Record<AlertTone, { wrapper: string; icon: LucideIcon }> = {
-  info: { wrapper: 'border-sky-200 bg-sky-50 text-sky-900', icon: Info },
-  success: { wrapper: 'border-emerald-200 bg-emerald-50 text-emerald-900', icon: CircleCheck },
-  warning: { wrapper: 'border-amber-200 bg-amber-50 text-amber-900', icon: TriangleAlert },
-  danger: { wrapper: 'border-red-200 bg-red-50 text-red-900', icon: CircleAlert },
+/* Aviso e erro são anunciados na hora (alert); informação e sucesso, com educação (status). */
+const TONES: Record<AlertTone, { wrapper: string; icon: LucideIcon; role: 'alert' | 'status' }> = {
+  info: { wrapper: 'bg-tag-blue-bg text-tag-blue-text', icon: Info, role: 'status' },
+  success: { wrapper: 'bg-tag-green-bg text-tag-green-text', icon: CircleCheck, role: 'status' },
+  warning: { wrapper: 'bg-tag-orange-bg text-tag-orange-text', icon: TriangleAlert, role: 'alert' },
+  danger: { wrapper: 'bg-tag-red-bg text-tag-red-text', icon: CircleAlert, role: 'alert' },
 };
 
 interface AlertMessageProps {
@@ -20,17 +21,14 @@ interface AlertMessageProps {
 }
 
 export function AlertMessage({ tone = 'info', title, children, className }: AlertMessageProps) {
-  const { wrapper, icon: Icon } = TONES[tone];
+  const { wrapper, icon: Icon, role } = TONES[tone];
 
   return (
-    <div
-      role={tone === 'danger' ? 'alert' : 'status'}
-      className={cn('flex items-start gap-3 rounded-lg border px-4 py-3 text-sm', wrapper, className)}
-    >
+    <div role={role} className={cn('flex items-start gap-2 rounded-sm px-3 py-2.5 text-base', wrapper, className)}>
       <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        {title ? <p className="font-semibold">{title}</p> : null}
-        <div className={cn(title ? 'mt-0.5' : undefined, 'leading-relaxed')}>{children}</div>
+        {title ? <p className="font-medium">{title}</p> : null}
+        <div className={cn(title ? 'mt-0.5' : undefined, 'wrap-break-word')}>{children}</div>
       </div>
     </div>
   );

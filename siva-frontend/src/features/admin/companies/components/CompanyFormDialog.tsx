@@ -77,6 +77,7 @@ function CompanyFormDialogBody({ open, company, onClose, onSubmit }: CompanyForm
 
   return (
     <Modal
+      placement="right"
       open={open}
       onClose={() => {
         if (!isSaving) onClose();
@@ -90,10 +91,10 @@ function CompanyFormDialogBody({ open, company, onClose, onSubmit }: CompanyForm
       size="sm"
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={isSaving}>
+          <Button variant="secondary" onClick={onClose} disabled={isSaving}>
             Cancelar
           </Button>
-          <Button type="submit" form={formId} disabled={isSaving}>
+          <Button type="submit" form={formId} loading={isSaving}>
             {isSaving ? 'Salvando…' : isEditing ? 'Salvar alterações' : 'Cadastrar empresa'}
           </Button>
         </>
