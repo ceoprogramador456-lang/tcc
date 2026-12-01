@@ -1,13 +1,18 @@
+import { useReducedMotion } from 'motion/react';
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { BrandLogo } from '../components/brand/BrandLogo';
+import { SkeletonText } from '../components/ui/Skeleton';
 import { AuthenticatedPanel } from '../features/auth/components/AuthenticatedPanel';
 import { LoginForm } from '../features/auth/components/LoginForm';
 import { useAuth } from '../features/auth/hooks/use-auth';
 
+const LOGIN_VIDEO = '/login-agua.mp4';
+
 export default function LoginPage() {
   const { status, user, signIn, signOut } = useAuth();
+  const prefersReducedMotion = useReducedMotion();
   const navigate = useNavigate();
 
   const isCheckingSession = status === 'loading';
@@ -22,49 +27,78 @@ export default function LoginPage() {
   }, [isAdmin, isAuthenticated, navigate]);
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-siva-950 px-4 py-12">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(0,72,124,0.9),transparent_70%)]"
-      />
-
-      <main className="relative w-full max-w-md">
-        <div className="flex flex-col items-center text-center">
-          <Link to="/" aria-label="SIVA — voltar à página inicial" className="rounded-md">
-            <BrandLogo className="h-14 w-auto sm:h-16" />
+    <div className="grid min-h-dvh bg-paper text-ink lg:grid-cols-2">
+      <main className="relative flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-16">
+        <div className="mx-auto w-full max-w-md">
+          <Link
+            to="/"
+            aria-label="SIVA — voltar à página inicial"
+            className="inline-block rounded-sm"
+          >
+            <BrandLogo className="h-14 w-auto" />
           </Link>
 
-          {!isAuthenticated ? (
-            <>
-              <h1 className="mt-7 text-3xl font-bold text-white">Entrar</h1>
-              <p className="mt-2 text-sm text-slate-300">
-                Entre para acompanhar sua empresa ou administrar o SIVA.
-              </p>
-            </>
-          ) : null}
-        </div>
-
-        <div className="mt-8 rounded-2xl border border-white/15 bg-siva-900 p-6 shadow-2xl shadow-black/50 sm:p-8">
           {isCheckingSession ? (
-            <p className="py-10 text-center text-sm text-slate-400">Verificando sua sessão…</p>
+            <div role="status" aria-busy="true" className="mt-12">
+              <span className="sr-only">Verificando sua sessão…</span>
+              <SkeletonText lines={3} />
+            </div>
           ) : isAuthenticated && user ? (
-            <AuthenticatedPanel user={user} onSignOut={signOut} />
+            <div className="mt-12">
+              <AuthenticatedPanel user={user} onSignOut={signOut} />
+            </div>
           ) : (
             <>
-              <LoginForm onSubmit={signIn} />
+              <h1 className="mt-12 text-2xl font-medium text-ink">Acesse sua conta</h1>
+              <p className="mt-2 text-base text-ink-tertiary">
+                Entre para acompanhar sua empresa ou administrar o SIVA.
+              </p>
 
-              <div className="mt-6 border-t border-white/10 pt-5 text-center">
-                <Link
-                  to="/"
-                  className="text-sm font-medium text-cool-sky transition-colors hover:text-white"
-                >
+              <div className="mt-8">
+                <LoginForm onSubmit={signIn} />
+              </div>
+
+              <p className="mt-8 text-base text-ink-tertiary">
+                O acesso é criado pela administração do SIVA. Se você ainda não tem conta, peça a
+                quem administra a plataforma.
+              </p>
+              <p className="mt-3 text-base text-ink-tertiary">
+                <Link to="/" className="font-medium text-ink underline underline-offset-2">
                   Voltar à página inicial
                 </Link>
-              </div>
+              </p>
             </>
           )}
         </div>
       </main>
+
+      {/* Painel da marca: fixo no tema escuro, igual nos dois temas. */}
+      <aside className="dark relative hidden items-center overflow-hidden border-l border-line bg-paper px-16 lg:flex">
+        {/* Vídeo decorativo: com movimento reduzido fica no primeiro quadro, sem tocar. */}
+        <video
+          className="absolute inset-0 size-full object-cover"
+          src={prefersReducedMotion ? `${LOGIN_VIDEO}#t=0.1` : LOGIN_VIDEO}
+          autoPlay={!prefersReducedMotion}
+          loop
+          muted
+          playsInline
+          preload={prefersReducedMotion ? 'metadata' : 'auto'}
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+        {/* Camada escura para manter o texto legível sobre o vídeo. */}
+        <div className="absolute inset-0 bg-black/55" aria-hidden="true" />
+
+        <div className="relative max-w-xl">
+          <p className="text-5xl font-semibold tracking-tight text-ink">
+            A água se move. O controle é seu.
+          </p>
+          <p className="mt-5 text-lg text-ink-secondary">
+            Monitore a vazão, acompanhe os setores da sua operação e tome decisões com mais
+            clareza.
+          </p>
+        </div>
+      </aside>
     </div>
   );
 }

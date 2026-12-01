@@ -1,0 +1,331 @@
+/*
+  Bento (Trama DS): grade de cartões que segue a largura do painel, não a da tela (container
+  queries): 4 colunas a partir de 880 px, 2 a partir de 640 px e 1 abaixo. Só tokens do tema.
+*/
+.trp-bento {
+  container: trp-bento / inline-size;
+  width: 100%;
+}
+
+.trp-bento-grid {
+  display: grid;
+  grid-auto-flow: row dense;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@container trp-bento (min-width: 640px) {
+  .trp-bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trp-bento-tile:is([data-span='2'], [data-span='3'], [data-span='4']) {
+    grid-column: span 2;
+  }
+}
+
+@container trp-bento (min-width: 880px) {
+  .trp-bento-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .trp-bento-tile[data-span='3'] {
+    grid-column: span 3;
+  }
+
+  .trp-bento-tile[data-span='4'] {
+    grid-column: span 4;
+  }
+
+  .trp-bento-tile[data-rows='2'] {
+    grid-row: span 2;
+  }
+}
+
+.trp-bento-tile {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 16px 18px;
+  border: 1px solid var(--border-medium);
+  border-radius: 12px;
+  color: var(--font-primary);
+  background: var(--bg-secondary);
+  animation: trp-m-in 320ms var(--trp-ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+
+.trp-bento-tile.is-bare {
+  padding: 0;
+}
+
+.trp-bento-tile[data-tone='danger'] {
+  border-color: var(--border-danger);
+}
+
+.trp-bento-tile[data-tone='warn'] {
+  border-color: var(--tag-orange-text);
+}
+
+.trp-bento-head {
+  display: flex;
+  min-height: 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.trp-bento-tile.is-bare > .trp-bento-head {
+  margin: 0;
+  padding: 14px 18px 10px;
+}
+
+.trp-bento-head h2 {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--font-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.trp-bento-head h2 svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--font-tertiary);
+}
+
+.trp-bento-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  color: var(--font-tertiary);
+  font-size: 12px;
+  text-decoration: none;
+  transition: color 150ms var(--trp-ease-move);
+}
+
+.trp-bento-link:hover {
+  color: var(--font-primary);
+}
+
+.trp-bento-link svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Lista: uma linha por item. */
+.trp-bento-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trp-bento-row + .trp-bento-row {
+  border-top: 1px solid var(--border-light);
+}
+
+.trp-bento-row-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 -8px;
+  padding: 8px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 150ms var(--trp-ease-move);
+}
+
+a.trp-bento-row-link:hover {
+  background: var(--tp-light);
+}
+
+.trp-bento-row-main {
+  min-width: 0;
+}
+
+.trp-bento-row-title,
+.trp-bento-row-sub {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trp-bento-row-title {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.trp-bento-row-sub {
+  margin-top: 1px;
+  color: var(--font-tertiary);
+  font-size: 12px;
+}
+
+.trp-bento-row-end {
+  flex-shrink: 0;
+  color: var(--font-secondary);
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Indicador: rótulo, número grande e nota. Hierarquia por tamanho e peso, não por cor. */
+.trp-bento-tile.is-stat {
+  gap: 4px;
+  padding: 14px 16px;
+}
+
+.trp-bento-tile.is-action {
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    border-color 150ms var(--trp-ease-move),
+    background-color 150ms var(--trp-ease-move);
+}
+
+.trp-bento-tile.is-action:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-primary);
+}
+
+.trp-bento-stat-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--font-tertiary);
+  font-size: 12px;
+}
+
+.trp-bento-stat-label svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.trp-bento-stat-value {
+  color: var(--font-primary);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.trp-bento-stat-value.is-danger {
+  color: var(--font-danger);
+}
+
+.trp-bento-stat-value.is-warn {
+  color: var(--tag-orange-text);
+}
+
+.trp-bento-stat-value.is-ok {
+  color: var(--tag-green-text);
+}
+
+.trp-bento-stat-unit {
+  margin-left: 4px;
+  color: var(--font-tertiary);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.trp-bento-stat-note {
+  color: var(--font-tertiary);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.trp-bento-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 0;
+  color: var(--font-tertiary);
+  font-size: 13px;
+}
+
+.trp-bento-empty strong {
+  color: var(--font-secondary);
+  font-weight: 500;
+}
+
+.trp-bento-empty p {
+  margin: 0;
+  font-size: 12px;
+}
+
+/* Atividades: ícone, título, apoio e horário. */
+.trp-activity {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0 18px;
+  list-style: none;
+}
+
+.trp-activity-item {
+  display: grid;
+  min-height: 56px;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-light);
+}
+
+.trp-activity-item:first-child {
+  border-top: 0;
+}
+
+.trp-activity-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.trp-activity-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.trp-activity-title,
+.trp-activity-sub {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trp-activity-title {
+  color: var(--font-primary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.trp-activity-sub {
+  margin-top: 2px;
+  color: var(--font-tertiary);
+  font-size: 12px;
+}

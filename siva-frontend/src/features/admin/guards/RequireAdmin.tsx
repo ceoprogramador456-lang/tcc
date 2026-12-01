@@ -21,7 +21,7 @@ export function RequireAdmin({ children }: RequireAdminProps) {
 
   if (status === 'loading') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-shell">
         <LoadingBlock label="Verificando permissões…" minHeight="12rem" />
       </div>
     );

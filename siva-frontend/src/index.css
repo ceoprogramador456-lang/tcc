@@ -1,58 +1,342 @@
 @import 'tailwindcss';
+@import './styles/motion.css';
+@import './styles/bento.css';
+@import './styles/wall.css';
+@import './styles/glass.css';
 
-/**
- * Identidade visual oficial do SIVA.
- *
- * Tokens nomeados = paleta oficial (fonte da verdade).
- * Escala `siva-*` = variações derivadas, usadas para fundos, superfícies e contraste.
- */
-@theme {
-  /* Paleta oficial */
-  --color-yale-blue: #00487c;
-  --color-cool-sky: #4bb3fd;
-  --color-blue-slate: #3e6680;
-  --color-dodger-blue: #0496ff;
-  --color-bright-teal-blue: #027bce;
+/*
+  SIVA — tokens do Trama Design System (TRP).
 
-  /* Escala derivada */
-  --color-siva-50: #f2f8fd;
-  --color-siva-100: #e2f1fc;
-  --color-siva-200: #bcdff7;
-  --color-siva-300: #84c6f1;
-  --color-siva-400: #4bb3fd;
-  --color-siva-500: #0496ff;
-  --color-siva-600: #027bce;
-  --color-siva-700: #00487c;
-  --color-siva-800: #003c68;
-  --color-siva-900: #002b4d;
-  --color-siva-950: #00182c;
+  Camadas: tokens (este arquivo) → primitivos e componentes (`components/ui`) → telas.
+  Cada camada só usa a de baixo. Nenhuma tela usa cor literal: só os tokens abaixo.
 
-  /* Tipografia */
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  - Tema claro e escuro por classe (`.light` / `.dark` no <html>); ver `src/theme`.
+  - Uma única cor de ação (`accent`), usada no botão principal, no foco e nos destaques.
+  - Superfícies em degraus vizinhos: shell → página (paper) → cartão (paper2) → bloco (paper3/paper4).
+    A profundidade vem do contraste e da borda de 1 px; sombra só em menu e diálogo.
+  - Cores semânticas em pares fundo + texto (`tag-*`), escolhidas pelo significado.
+  - Texto 13 px (UI), controle de 32 px, raio 4 px nos controles e 8 px nos cartões.
+*/
+
+@custom-variant dark (&:is(.dark *));
+
+/* inline: os tokens apontam para as variáveis de tema definidas abaixo. */
+@theme inline {
+  --font-*: initial;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+  --text-*: initial;
+  --text-xxs: 10px;
+  --text-xxs--line-height: 14px;
+  --text-xs: 11px;
+  --text-xs--line-height: 16px;
+  --text-sm: 12px;
+  --text-sm--line-height: 18px;
+  --text-base: 13px;
+  --text-base--line-height: 20px;
+  --text-lg: 16px;
+  --text-lg--line-height: 24px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 32px;
+  --text-3xl--line-height: 40px;
+  --text-4xl: 40px;
+  --text-4xl--line-height: 46px;
+  --text-5xl: 52px;
+  --text-5xl--line-height: 58px;
+
+  --radius-*: initial;
+  --radius-none: 0;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+  --radius-full: 9999px;
+
+  --color-paper: var(--bg-primary);
+  --color-paper2: var(--bg-secondary);
+  --color-paper3: var(--bg-tertiary);
+  --color-paper4: var(--bg-quaternary);
+  --color-shell: var(--bg-shell);
+
+  --color-ink: var(--font-primary);
+  --color-ink-secondary: var(--font-secondary);
+  --color-ink-tertiary: var(--font-tertiary);
+  --color-ink-light: var(--font-light);
+  --color-ink-xlight: var(--font-extra-light);
+  --color-ink-inverted: var(--font-inverted);
+
+  --color-line-strong: var(--border-strong);
+  --color-line: var(--border-medium);
+  --color-line-light: var(--border-light);
+
+  --color-hover: var(--tp-light);
+  --color-pressed: var(--tp-medium);
+
+  --color-accent-subtle: var(--accent-3);
+  --color-accent-muted: var(--accent-4);
+  --color-accent-border: var(--accent-8);
+  --color-accent: var(--accent-9);
+  --color-accent-hover: var(--accent-10);
+  --color-accent-text: var(--accent-11);
+  --color-on-accent: var(--font-on-accent);
+
+  --color-tag-green-bg: var(--tag-green-bg);
+  --color-tag-green-text: var(--tag-green-text);
+  --color-tag-red-bg: var(--tag-red-bg);
+  --color-tag-red-text: var(--tag-red-text);
+  --color-tag-orange-bg: var(--tag-orange-bg);
+  --color-tag-orange-text: var(--tag-orange-text);
+  --color-tag-yellow-bg: var(--tag-yellow-bg);
+  --color-tag-yellow-text: var(--tag-yellow-text);
+  --color-tag-blue-bg: var(--tag-blue-bg);
+  --color-tag-blue-text: var(--tag-blue-text);
+  --color-tag-gray-bg: var(--tag-gray-bg);
+  --color-tag-gray-text: var(--tag-gray-text);
+  --color-tag-turquoise-bg: var(--tag-turquoise-bg);
+  --color-tag-turquoise-text: var(--tag-turquoise-text);
+  --color-tag-purple-bg: var(--tag-purple-bg);
+  --color-tag-purple-text: var(--tag-purple-text);
+
+  --color-danger-bg: var(--bg-danger);
+  --color-danger-border: var(--border-danger);
+  --color-danger-text: var(--font-danger);
+
+  --color-scrim: var(--bg-scrim);
+
+  /* Sombra só em menu e diálogo. */
+  --shadow-light: var(--shadow-light);
+  --shadow-strong: var(--shadow-strong);
+  --shadow-none: none;
+
+  --transition-duration-instant: 75ms;
+  --transition-duration-fast: 150ms;
 }
 
+:root,
+.light {
+  color-scheme: light;
+
+  --gray1: #ffffff;
+  --gray2: #fcfcfc;
+  --gray3: #f9f9f9;
+  --gray4: #f1f1f1;
+  --gray5: #ebebeb;
+  --gray6: #d6d6d6;
+  --gray7: #cccccc;
+  --gray8: #b3b3b3;
+  --gray9: #999999;
+  --gray10: #838383;
+  --gray11: #666666;
+  --gray12: #333333;
+
+  --bg-primary: var(--gray1);
+  --bg-secondary: var(--gray2);
+  --bg-tertiary: var(--gray4);
+  --bg-quaternary: var(--gray5);
+  --bg-shell: var(--gray3);
+  --bg-danger: #fbecec;
+  --bg-scrim: rgba(0, 0, 0, 0.4);
+  --skel-shine: rgba(255, 255, 255, 0.85);
+
+  /* Liquid Glass (só nos dropdowns) */
+  --glass-fill-strong: rgb(255 255 255 / 0.8);
+  --glass-sheen: rgb(255 255 255 / 0.55);
+  --glass-edge: rgb(0 0 0 / 0.07);
+  --glass-hi: rgb(255 255 255 / 0.95);
+
+  --tp-strong: rgba(0, 0, 0, 0.16);
+  --tp-medium: rgba(0, 0, 0, 0.08);
+  --tp-light: rgba(0, 0, 0, 0.04);
+  --tp-lighter: rgba(0, 0, 0, 0.02);
+
+  --border-strong: var(--gray6);
+  --border-medium: var(--gray5);
+  --border-light: var(--gray4);
+  --border-danger: #f4a9aa;
+
+  --font-primary: var(--gray12);
+  --font-secondary: var(--gray11);
+  --font-tertiary: #767676;
+  --font-light: var(--gray9);
+  --font-extra-light: var(--gray8);
+  --font-inverted: var(--gray1);
+  --font-on-accent: #ffffff;
+  --font-danger: #ce2c31;
+
+  --accent-1: #fdfdfe;
+  --accent-2: #f8f9ff;
+  --accent-3: #eef2fd;
+  --accent-4: #e2e9ff;
+  --accent-5: #d4deff;
+  --accent-8: #91a3ea;
+  --accent-9: #4662d5;
+  --accent-10: #3c57cc;
+  --accent-11: #415ac1;
+
+  --tag-green-bg: #e9f6ef;
+  --tag-green-text: #218358;
+  --tag-red-bg: #feebec;
+  --tag-red-text: #ce2c31;
+  --tag-orange-bg: #ffe9d9;
+  --tag-orange-text: #cc4e00;
+  --tag-yellow-bg: #fff7c2;
+  --tag-yellow-text: #9e6c00;
+  --tag-blue-bg: #e1e9ff;
+  --tag-blue-text: #3a5bc7;
+  --tag-gray-bg: #f1f1f1;
+  --tag-gray-text: #666666;
+  --tag-turquoise-bg: #e0f8f3;
+  --tag-turquoise-text: #008573;
+  --tag-purple-bg: #f4e7fa;
+  --tag-purple-text: #8145b5;
+
+  --shadow-light: 0px 2px 4px 0px rgba(0, 0, 0, 0.04), 0px 0px 4px 0px rgba(0, 0, 0, 0.08);
+  --shadow-strong: 2px 4px 16px 0px rgba(0, 0, 0, 0.12), 0px 2px 4px 0px rgba(0, 0, 0, 0.04);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --gray1: #171717;
+  --gray2: #1b1b1b;
+  --gray3: #191919;
+  --gray4: #1d1d1d;
+  --gray5: #222222;
+  --gray6: #484848;
+  --gray7: #4c4c4c;
+  --gray8: #666666;
+  --gray9: #818181;
+  --gray10: #7b7b7b;
+  --gray11: #b3b3b3;
+  --gray12: #ebebeb;
+
+  --bg-primary: var(--gray1);
+  --bg-secondary: var(--gray2);
+  --bg-tertiary: var(--gray4);
+  --bg-quaternary: var(--gray5);
+  --bg-shell: var(--gray3);
+  --bg-danger: #2d1b1c;
+  --bg-scrim: rgba(0, 0, 0, 0.6);
+  --skel-shine: rgba(255, 255, 255, 0.12);
+
+  /* Liquid Glass (só nos dropdowns) */
+  --glass-fill-strong: rgb(34 35 41 / 0.78);
+  --glass-sheen: rgb(255 255 255 / 0.06);
+  --glass-edge: rgb(255 255 255 / 0.09);
+  --glass-hi: rgb(255 255 255 / 0.16);
+
+  --tp-strong: rgba(255, 255, 255, 0.16);
+  --tp-medium: rgba(255, 255, 255, 0.09);
+  --tp-light: rgba(255, 255, 255, 0.05);
+  --tp-lighter: rgba(255, 255, 255, 0.02);
+
+  --border-strong: var(--gray6);
+  --border-medium: var(--gray5);
+  --border-light: var(--gray4);
+  --border-danger: #802d31;
+
+  --font-primary: var(--gray12);
+  --font-secondary: var(--gray11);
+  --font-tertiary: var(--gray9);
+  --font-light: var(--gray8);
+  --font-extra-light: var(--gray7);
+  --font-inverted: var(--gray1);
+  --font-on-accent: #ffffff;
+  --font-danger: #ff9592;
+
+  --accent-1: #131620;
+  --accent-2: #15192d;
+  --accent-3: #192140;
+  --accent-4: #1c2a5e;
+  --accent-5: #22346e;
+  --accent-8: #3a4f97;
+  --accent-9: #4662d5;
+  --accent-10: #5a75dc;
+  --accent-11: #9eb1ff;
+
+  --tag-green-bg: #132d21;
+  --tag-green-text: #3dd68c;
+  --tag-red-bg: #3b1219;
+  --tag-red-text: #ff9592;
+  --tag-orange-bg: #331e0b;
+  --tag-orange-text: #ffa057;
+  --tag-yellow-bg: #302008;
+  --tag-yellow-text: #ffdc00;
+  --tag-blue-bg: #182449;
+  --tag-blue-text: #9eb1ff;
+  --tag-gray-bg: #222222;
+  --tag-gray-text: #b3b3b3;
+  --tag-turquoise-bg: #0d2d2a;
+  --tag-turquoise-text: #0bd8b6;
+  --tag-purple-bg: #2f1e42;
+  --tag-purple-text: #d19dff;
+
+  --shadow-light: 0px 2px 4px 0px rgba(0, 0, 0, 0.3), 0px 0px 4px 0px rgba(0, 0, 0, 0.4);
+  --shadow-strong: 2px 4px 16px 0px rgba(0, 0, 0, 0.5), 0px 2px 4px 0px rgba(0, 0, 0, 0.3);
+}
+
+/*
+  Regras por elemento ficam em @layer base: no Tailwind 4 as utilidades vivem numa cascade layer
+  e CSS fora de layer ganha de qualquer layer.
+*/
 @layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border-medium);
+  }
+
   html {
-    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     margin: 0;
     min-height: 100svh;
-    background-color: var(--color-white);
-    color: var(--color-slate-700);
+    background: var(--bg-shell);
+    color: var(--font-primary);
     font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 20px;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  code,
+  pre {
+    font-family: var(--font-mono);
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    color: var(--color-slate-900);
     text-wrap: balance;
   }
 
@@ -60,17 +344,23 @@
     text-wrap: pretty;
   }
 
+  /* Foco visível: 2 px na cor de ação (contraste ≥ 3:1 sobre página e shell, nos dois temas). */
   :focus-visible {
-    outline: 2px solid var(--color-bright-teal-blue);
+    outline: 2px solid var(--accent-9);
     outline-offset: 2px;
   }
 
   ::selection {
-    background-color: var(--color-siva-600);
-    color: var(--color-white);
+    background: var(--accent-4);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
   }
 }
 
+/* Movimento reduzido: pelo aparelho (media query) ou pela escolha em Configurações (.reduce-motion). */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -83,4 +373,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.reduce-motion,
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }

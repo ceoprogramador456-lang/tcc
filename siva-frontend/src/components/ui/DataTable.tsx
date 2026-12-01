@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { cn } from '../../utils/cn';
+import { Skeleton } from './Skeleton';
 
 export interface DataTableColumn<T> {
   key: string;
@@ -10,13 +12,26 @@ export interface DataTableColumn<T> {
   className?: string;
 }
 
+type RowKey = string | number;
+
 interface DataTableProps<T> {
   columns: DataTableColumn<T>[];
   rows: T[];
-  rowKey: (row: T) => string | number;
+  rowKey: (row: T) => RowKey;
   empty?: ReactNode;
   caption?: string;
+  /** Coluna de caixas de seleção à esquerda, com "selecionar tudo" no cabeçalho. */
+  selectable?: boolean;
+  /** Carregando: mantém a tabela no lugar (mesmo cabeçalho, mesmas colunas) e troca as linhas por esqueleto. */
+  loading?: boolean;
+  /** Texto lido por leitores de tela durante o carregamento. */
+  loadingLabel?: string;
+  /** Quantidade de linhas de esqueleto. */
+  loadingRows?: number;
 }
+
+/* Larguras fixas (sem aleatoriedade) para o esqueleto não piscar diferente a cada render. */
+const SKELETON_WIDTHS = ['w-3/4', 'w-1/2', 'w-2/3', 'w-5/12', 'w-3/5', 'w-1/3'] as const;
 
 const ALIGN: Record<NonNullable<DataTableColumn<unknown>['align']>, string> = {
   left: 'text-left',
@@ -24,53 +39,171 @@ const ALIGN: Record<NonNullable<DataTableColumn<unknown>['align']>, string> = {
   right: 'text-right',
 };
 
-export function DataTable<T>({ columns, rows, rowKey, empty, caption }: DataTableProps<T>) {
-  if (rows.length === 0 && empty) {
+const CHECKBOX = 'size-4 cursor-pointer rounded-xs border-line-strong accent-accent';
+
+/**
+ * Tabela de registros (Trama DS): densa e minimalista, só com fios horizontais, cabeçalho em
+ * cinza e texto das células em peso médio. A linha ganha realce ao passar o ponteiro. Com
+ * `selectable`, mostra caixas de seleção e a contagem de linhas marcadas.
+ */
+export function DataTable<T>({
+  columns,
+  rows,
+  rowKey,
+  empty,
+  caption,
+  selectable = false,
+  loading = false,
+  loadingLabel = 'Carregando…',
+  loadingRows = 5,
+}: DataTableProps<T>) {
+  const [selected, setSelected] = useState<ReadonlySet<RowKey>>(new Set());
+
+  if (!loading && rows.length === 0 && empty) {
     return <>{empty}</>;
   }
 
+  /* Só conta o que está na página atual: ao trocar de página, as marcas antigas deixam de valer. */
+  const keys = rows.map(rowKey);
+  const selectedCount = keys.filter((key) => selected.has(key)).length;
+  const allSelected = keys.length > 0 && selectedCount === keys.length;
+
+  const toggleAll = (): void => setSelected(allSelected ? new Set() : new Set(keys));
+
+  const toggleRow = (key: RowKey): void => {
+    const next = new Set(selected);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setSelected(next);
+  };
+
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse text-sm">
-        {caption ? <caption className="sr-only">{caption}</caption> : null}
+    <div>
+      {selectable && selectedCount > 0 ? (
+        <div
+          className="flex items-center gap-3 bg-paper2 px-3 py-1.5 text-sm text-ink-secondary"
+          role="status"
+        >
+          <span>
+            {selectedCount} {selectedCount === 1 ? 'selecionado' : 'selecionados'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setSelected(new Set())}
+            className="rounded-sm font-medium text-accent-text hover:underline"
+          >
+            Limpar seleção
+          </button>
+        </div>
+      ) : null}
 
-        <thead>
-          <tr className="border-b border-slate-200 bg-slate-50">
-            {columns.map((column) => (
-              <th
-                key={column.key}
-                scope="col"
-                className={cn(
-                  'px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500',
-                  ALIGN[column.align ?? 'left'],
-                  column.className,
-                )}
-              >
-                {column.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
+      <div className="overflow-x-auto" aria-busy={loading || undefined}>
+        {loading ? (
+          <p role="status" className="sr-only">
+            {loadingLabel}
+          </p>
+        ) : null}
+        <table className="w-full min-w-[640px] border-collapse text-base">
+          {caption ? <caption className="sr-only">{caption}</caption> : null}
 
-        <tbody className="divide-y divide-slate-100">
-          {rows.map((row) => (
-            <tr key={rowKey(row)} className="transition-colors hover:bg-siva-50/60">
+          <thead>
+            <tr className="border-b border-line">
+              {selectable ? (
+                <th scope="col" className={'h-8 w-10 px-3'}>
+                  <input
+                    type="checkbox"
+                    className={CHECKBOX}
+                    checked={allSelected}
+                    disabled={loading}
+                    onChange={toggleAll}
+                    aria-label="Selecionar todas as linhas da página"
+                  />
+                </th>
+              ) : null}
               {columns.map((column) => (
-                <td
+                <th
                   key={column.key}
+                  scope="col"
                   className={cn(
-                    'px-4 py-3 align-middle text-slate-700',
+                    'h-8 whitespace-nowrap px-3 text-sm font-normal text-ink-tertiary',
                     ALIGN[column.align ?? 'left'],
                     column.className,
                   )}
                 >
-                  {column.render(row)}
-                </td>
+                  {column.header}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+
+          <tbody>
+            {loading
+              ? Array.from({ length: loadingRows }, (_, row) => (
+                  <tr
+                    key={row}
+                    aria-hidden="true"
+                    className="h-12 border-b border-line-light last:border-b-0"
+                  >
+                    {selectable ? (
+                      <td className="w-10 px-3 py-1.5 align-middle">
+                        <Skeleton className="size-4 rounded-xs" />
+                      </td>
+                    ) : null}
+                    {columns.map((column, col) => (
+                      <td key={column.key} className="px-3 py-1.5 align-middle">
+                        {col === 0 ? (
+                          <Skeleton variant="block" className={cn('h-6', SKELETON_WIDTHS[row % 3])} />
+                        ) : column.align === 'right' ? (
+                          <Skeleton className="ml-auto w-12" />
+                        ) : (
+                          <Skeleton className={SKELETON_WIDTHS[(row + col) % SKELETON_WIDTHS.length]} />
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              : null}
+            {(loading ? [] : rows).map((row) => {
+              const key = rowKey(row);
+              const isSelected = selected.has(key);
+              return (
+                <tr
+                  key={key}
+                  aria-selected={selectable ? isSelected : undefined}
+                  className={cn(
+                    'border-b border-line-light transition-colors duration-fast last:border-b-0 hover:bg-hover',
+                    isSelected && 'bg-accent-subtle hover:bg-accent-subtle',
+                  )}
+                >
+                  {selectable ? (
+                    <td className={'w-10 px-3 py-1.5 align-middle'}>
+                      <input
+                        type="checkbox"
+                        className={CHECKBOX}
+                        checked={isSelected}
+                        onChange={() => toggleRow(key)}
+                        aria-label="Selecionar linha"
+                      />
+                    </td>
+                  ) : null}
+                  {columns.map((column) => (
+                    <td
+                      key={column.key}
+                      className={cn(
+                        'px-3 py-1.5 align-middle font-medium text-ink',
+                            ALIGN[column.align ?? 'left'],
+                        column.className,
+                      )}
+                    >
+                      {column.render(row)}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

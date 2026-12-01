@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { AlertMessage } from '../../../../components/ui/AlertMessage';
 import { Button } from '../../../../components/ui/Button';
+import { Card } from '../../../../components/ui/Card';
 import {
   CheckboxField,
   InputField,
@@ -157,6 +158,7 @@ function SensorFormDialogBody({
 
   return (
     <Modal
+      placement="right"
       open={open}
       onClose={onClose}
       title={isEditing ? 'Editar sensor' : 'Novo sensor'}
@@ -167,10 +169,10 @@ function SensorFormDialogBody({
       }
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={isSaving}>
+          <Button variant="secondary" onClick={onClose} disabled={isSaving}>
             Cancelar
           </Button>
-          <Button onClick={() => void handleSubmit()} disabled={isSaving}>
+          <Button onClick={() => void handleSubmit()} loading={isSaving}>
             {isSaving ? 'Salvando…' : isEditing ? 'Salvar alterações' : 'Cadastrar sensor'}
           </Button>
         </>
@@ -180,12 +182,12 @@ function SensorFormDialogBody({
         {formError ? <AlertMessage tone="danger">{formError}</AlertMessage> : null}
 
         {isEditing && sensor ? (
-          <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
-            <p className="font-semibold text-slate-800">{sensor.tag ?? `Sensor #${sensor.id}`}</p>
-            <p className="mt-0.5 text-xs text-slate-500">
+          <Card padding="sm" as="div">
+            <p className="text-base font-medium text-ink">{sensor.tag ?? `Sensor #${sensor.id}`}</p>
+            <p className="mt-0.5 text-sm text-ink-tertiary">
               sensor_id {sensor.sensorId} · equipamento #{sensor.ativoId} · ESP32 #{sensor.esp32Id}
             </p>
-          </div>
+          </Card>
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -283,7 +285,7 @@ function SensorFormDialogBody({
           onChange={setAtivoStatus}
           disabled={isSaving}
         />
-        <p className="-mt-2 text-xs text-slate-500">
+        <p className="-mt-2 text-sm text-ink-tertiary">
           Habilitado significa que o sensor está em uso. Confira a última leitura para verificar se
           os dados estão chegando.
         </p>

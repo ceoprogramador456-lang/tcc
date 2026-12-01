@@ -1,6 +1,5 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-
 import { cn } from '../../utils/cn';
+import { Button } from './Button';
 
 interface PaginationProps {
   page: number;
@@ -11,6 +10,7 @@ interface PaginationProps {
   className?: string;
 }
 
+/** Rodapé da tabela (Trama DS): intervalo exibido à direita, com Anterior e Próxima. */
 export function Pagination({
   page,
   totalPages,
@@ -27,41 +27,36 @@ export function Pagination({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 sm:flex-row',
+        'flex items-center justify-end gap-2 px-3 py-3',
         className,
       )}
     >
-      <p className="text-xs text-slate-500">
-        Exibindo <span className="font-semibold text-slate-700">{first}</span>–
-        <span className="font-semibold text-slate-700">{last}</span> de{' '}
-        <span className="font-semibold text-slate-700">{total}</span> registro(s)
+      <p className="mr-1 text-sm text-ink-tertiary" aria-live="polite">
+        {first}–{last} de {total}
+        <span className="sr-only">
+          {' '}
+          registro(s), página {page} de {Math.max(totalPages, 1)}
+        </span>
       </p>
 
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => onPageChange(page - 1)}
-          disabled={page <= 1}
-          aria-label="Página anterior"
-          className="inline-flex size-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <ChevronLeft className="size-4" aria-hidden="true" />
-        </button>
-
-        <span className="px-2 text-xs font-medium text-slate-600">
-          Página {page} de {Math.max(totalPages, 1)}
-        </span>
-
-        <button
-          type="button"
-          onClick={() => onPageChange(page + 1)}
-          disabled={page >= totalPages}
-          aria-label="Próxima página"
-          className="inline-flex size-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <ChevronRight className="size-4" aria-hidden="true" />
-        </button>
-      </div>
+      <Button
+        size="sm"
+        variant="secondary"
+        onClick={() => onPageChange(page - 1)}
+        disabled={page <= 1}
+        aria-label="Página anterior"
+      >
+        Anterior
+      </Button>
+      <Button
+        size="sm"
+        variant="secondary"
+        onClick={() => onPageChange(page + 1)}
+        disabled={page >= totalPages}
+        aria-label="Próxima página"
+      >
+        Próxima
+      </Button>
     </div>
   );
 }

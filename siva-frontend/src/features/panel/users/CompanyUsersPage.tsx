@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, Users } from 'lucide-react';
 import { AlertMessage } from '../../../components/ui/AlertMessage';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
+import { Card } from '../../../components/ui/Card';
 import { DataTable } from '../../../components/ui/DataTable';
 import { EmptyState } from '../../../components/ui/EmptyState';
-import { LoadingBlock } from '../../../components/ui/LoadingBlock';
 import { Pagination } from '../../../components/ui/Pagination';
+import { RecordChip } from '../../../components/ui/RecordChip';
+import { RecordListHeader } from '../../../components/ui/RecordListHeader';
 import { useAsyncData } from '../../../hooks/use-async-data';
 import { userService } from '../../../services/users/user.service';
 import { useAuthenticatedSession } from '../../auth/hooks/use-authenticated-session';
@@ -40,7 +42,7 @@ export default function CompanyUsersPage() {
         description="Veja quem tem acesso à sua empresa, seu perfil e a situação da conta"
         onOpenMenu={openMenu}
         actions={
-          <Button variant="outline" onClick={reload} disabled={isLoading}>
+          <Button variant="secondary" onClick={reload} disabled={isLoading}>
             <RefreshCw className="size-4" aria-hidden="true" />
             Atualizar
           </Button>
@@ -56,54 +58,66 @@ export default function CompanyUsersPage() {
             {error}
           </AlertMessage>
         ) : null}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          {isLoading ? (
-            <LoadingBlock label="Carregando usuários…" />
-          ) : (
-            <DataTable
-              rows={data?.items ?? []}
-              rowKey={(user) => user.id}
-              caption="Usuários da empresa"
-              columns={[
-                {
-                  key: 'nome',
-                  header: 'Usuário',
-                  render: (user) => (
-                    <div>
-                      <p className="font-semibold">{user.nome}</p>
-                      <p className="text-xs text-slate-500">{user.email}</p>
-                    </div>
-                  ),
-                },
-                {
-                  key: 'tipo',
-                  header: 'Perfil',
-                  render: (user) => <Badge tone="brand">{USER_TYPE_LABELS[user.tipo]}</Badge>,
-                },
-                {
-                  key: 'especialidade',
-                  header: 'Especialidade',
-                  render: (user) =>
-                    user.especialidade ? ESPECIALIDADE_LABELS[user.especialidade] : '—',
-                },
-                {
-                  key: 'status',
-                  header: 'Status',
-                  render: (user) => (
-                    <Badge tone={user.status === 'ATIVO' ? 'success' : 'warning'}>
-                      {user.status === 'ATIVO' ? 'Ativo' : 'Inativo'}
-                    </Badge>
-                  ),
-                },
-              ]}
-              empty={
-                <EmptyState
-                  title="Nenhum usuário vinculado"
-                  description="As contas da sua empresa aparecerão aqui."
-                />
-              }
+        <Card flat padding="none">
+          <div>
+            <RecordListHeader
+              title="Equipe"
+              count={isLoading ? undefined : data?.meta.total}
+              icon={Users}
             />
-          )}
+          </div>
+
+          <DataTable
+            loading={isLoading}
+            loadingLabel="Carregando usuários…"
+            selectable
+            rows={data?.items ?? []}
+            rowKey={(user) => user.id}
+            caption="Usuários da empresa"
+            columns={[
+              {
+                key: 'nome',
+                header: 'Usuário',
+                render: (user) => (
+                  <div className="min-w-0">
+                    <RecordChip label={user.nome} />
+                    <p className="mt-0.5 truncate text-sm font-normal text-ink-tertiary">
+                      {user.email}
+                    </p>
+                  </div>
+                ),
+              },
+              {
+                key: 'tipo',
+                header: 'Perfil',
+                render: (user) => <Badge tone="neutral">{USER_TYPE_LABELS[user.tipo]}</Badge>,
+              },
+              {
+                key: 'especialidade',
+                header: 'Especialidade',
+                render: (user) => (
+                  <span className="font-normal text-ink-secondary">
+                    {user.especialidade ? ESPECIALIDADE_LABELS[user.especialidade] : '—'}
+                  </span>
+                ),
+              },
+              {
+                key: 'status',
+                header: 'Status',
+                render: (user) => (
+                  <Badge tone={user.status === 'ATIVO' ? 'success' : 'neutral'} dot>
+                    {user.status === 'ATIVO' ? 'Ativo' : 'Inativo'}
+                  </Badge>
+                ),
+              },
+            ]}
+            empty={
+              <EmptyState
+                title="Nenhum usuário vinculado"
+                description="As contas da sua empresa aparecerão aqui."
+              />
+            }
+          />
           {data && !isLoading ? (
             <Pagination
               page={data.meta.page}
@@ -113,7 +127,7 @@ export default function CompanyUsersPage() {
               onPageChange={setPage}
             />
           ) : null}
-        </div>
+        </Card>
       </div>
     </>
   );

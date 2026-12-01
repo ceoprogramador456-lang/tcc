@@ -1,14 +1,8 @@
 import { Activity, Building, LayoutDashboard, Users } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 
-export interface AdminNavItem {
-  to: string;
-  label: string;
-  description: string;
-  icon: LucideIcon;
-  /** Correspondência exata (para a raiz do admin). */
-  end?: boolean;
-}
+import type { NavEntry } from '../../../components/shell/navigation';
+
+export type AdminNavItem = NavEntry;
 
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   {

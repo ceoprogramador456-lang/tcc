@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { X } from 'lucide-react';
 
 import { cn } from '../../utils/cn';
+import { IconButton } from './IconButton';
 
 interface ModalProps {
   open: boolean;
@@ -13,12 +14,24 @@ interface ModalProps {
   children: ReactNode;
   footer?: ReactNode;
   size?: 'sm' | 'md' | 'lg';
+  /**
+   * `center` (padrão): diálogo no centro da tela. `right`: painel lateral colado à direita, de
+   * altura total, usado para criar e editar registros sem perder a lista de vista.
+   */
+  placement?: 'center' | 'right';
 }
 
 const SIZES: Record<NonNullable<ModalProps['size']>, string> = {
   sm: 'max-w-md',
   md: 'max-w-xl',
   lg: 'max-w-3xl',
+};
+
+/* No painel lateral as larguras são menores: ele divide a tela com a lista. */
+const PANEL_SIZES: Record<NonNullable<ModalProps['size']>, string> = {
+  sm: 'max-w-md',
+  md: 'max-w-lg',
+  lg: 'max-w-2xl',
 };
 
 export function Modal({
@@ -29,7 +42,9 @@ export function Modal({
   children,
   footer,
   size = 'md',
+  placement = 'center',
 }: ModalProps) {
+  const isPanel = placement === 'right';
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -92,9 +107,16 @@ export function Modal({
   return (
     <AnimatePresence>
       {open ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto p-0 sm:items-center sm:p-6">
+        <div
+          className={cn(
+            'fixed inset-0 z-50 flex',
+            isPanel
+              ? 'justify-end overflow-hidden'
+              : 'items-end justify-center overflow-y-auto p-0 sm:items-center sm:p-6',
+          )}
+        >
           <motion.div
-            className="fixed inset-0 bg-siva-950/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-scrim"
             initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={prefersReducedMotion ? undefined : { opacity: 0 }}
@@ -110,41 +132,53 @@ export function Modal({
             aria-labelledby={titleId}
             aria-describedby={description ? descriptionId : undefined}
             tabIndex={-1}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={prefersReducedMotion ? undefined : { opacity: 0, y: 8, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
+            initial={
+              prefersReducedMotion
+                ? false
+                : isPanel
+                  ? { opacity: 0, x: 24 }
+                  : { opacity: 0, y: 8, scale: 0.98 }
+            }
+            animate={isPanel ? { opacity: 1, x: 0 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={
+              prefersReducedMotion
+                ? undefined
+                : isPanel
+                  ? { opacity: 0, x: 12 }
+                  : { opacity: 0, y: 4, scale: 0.98 }
+            }
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
-              'relative z-10 my-auto w-full rounded-t-2xl bg-white shadow-2xl outline-none sm:rounded-2xl',
-              SIZES[size],
+              'relative z-10 w-full border-line bg-paper shadow-strong outline-none',
+              isPanel
+                ? 'flex h-dvh flex-col border-l'
+                : 'my-auto rounded-t-lg border sm:rounded-lg',
+              isPanel ? PANEL_SIZES[size] : SIZES[size],
             )}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line-light px-5 py-4">
               <div>
-                <h2 id={titleId} className="text-lg font-bold text-slate-900">
+                <h2 id={titleId} className="text-lg font-medium text-ink">
                   {title}
                 </h2>
                 {description ? (
-                  <p id={descriptionId} className="mt-1 text-sm text-slate-500">
+                  <p id={descriptionId} className="mt-1 text-base text-ink-tertiary">
                     {description}
                   </p>
                 ) : null}
               </div>
 
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Fechar"
-                className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
-              >
+              <IconButton onClick={onClose} aria-label="Fechar">
                 <X className="size-4" aria-hidden="true" />
-              </button>
+              </IconButton>
             </div>
 
-            <div className="max-h-[70vh] overflow-y-auto px-5 py-5">{children}</div>
+            <div className={cn('overflow-y-auto px-5 py-5', isPanel ? 'min-h-0 flex-1' : 'max-h-[70vh]')}>
+              {children}
+            </div>
 
             {footer ? (
-              <div className="flex flex-col-reverse gap-2 border-t border-slate-200 px-5 py-4 sm:flex-row sm:justify-end">
+              <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-line-light px-5 py-4 sm:flex-row sm:justify-end">
                 {footer}
               </div>
             ) : null}

@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
-import { LoaderCircle, TriangleAlert } from 'lucide-react';
 
+import { AlertMessage } from '../../../components/ui/AlertMessage';
 import { Button } from '../../../components/ui/Button';
 import { useLoginForm } from '../hooks/use-login-form';
 import type { LoginFormValues } from '../hooks/use-login-form';
@@ -19,7 +19,7 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
   };
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-5">
+    <form onSubmit={submit} noValidate className="space-y-4">
       <TextField
         name="email"
         label="E-mail"
@@ -43,25 +43,10 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
         disabled={isSubmitting}
       />
 
-      {formError ? (
-        <p
-          role="alert"
-          className="flex items-start gap-2 rounded-lg border border-red-400/30 bg-red-500/10 px-3.5 py-3 text-sm text-red-200"
-        >
-          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span>{formError}</span>
-        </p>
-      ) : null}
+      {formError ? <AlertMessage tone="danger">{formError}</AlertMessage> : null}
 
-      <Button type="submit" size="lg" disabled={isSubmitting} className="w-full">
-        {isSubmitting ? (
-          <>
-            <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-            Entrando…
-          </>
-        ) : (
-          'Entrar'
-        )}
+      <Button type="submit" variant="ink" size="lg" loading={isSubmitting} className="w-full">
+        {isSubmitting ? 'Entrando…' : 'Entrar'}
       </Button>
     </form>
   );

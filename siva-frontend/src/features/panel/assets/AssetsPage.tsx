@@ -4,13 +4,17 @@ import { Cpu, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { AlertMessage } from '../../../components/ui/AlertMessage';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
+import { Card } from '../../../components/ui/Card';
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog';
 import { DataTable } from '../../../components/ui/DataTable';
 import type { DataTableColumn } from '../../../components/ui/DataTable';
 import { EmptyState } from '../../../components/ui/EmptyState';
-import { LoadingBlock } from '../../../components/ui/LoadingBlock';
+import { IconButton } from '../../../components/ui/IconButton';
+import { NativeSelect } from '../../../components/ui/NativeSelect';
 import { Pagination } from '../../../components/ui/Pagination';
-import { SelectField } from '../../../components/ui/FormField';
+import { RecordChip } from '../../../components/ui/RecordChip';
+import { RecordListHeader } from '../../../components/ui/RecordListHeader';
+import { fieldLabelStyles } from '../../../components/ui/form-styles';
 import { useAsyncData } from '../../../hooks/use-async-data';
 import { assetService } from '../../../services/assets/asset.service';
 import { sectorService } from '../../../services/sectors/sector.service';
@@ -116,28 +120,27 @@ export default function AssetsPage() {
       key: 'nome',
       header: 'Equipamento',
       render: (asset) => (
-        <div className="flex items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-siva-50 text-bright-teal-blue">
-            <Cpu className="size-4" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <p className="truncate font-semibold text-slate-900">{asset.nome}</p>
-            <p className="truncate font-mono text-xs text-slate-500">
-              {asset.tag ?? `equipamento #${asset.id}`}
-            </p>
-          </div>
+        <div className="min-w-0">
+          <RecordChip label={asset.nome} />
+          <p className="mt-0.5 truncate font-mono text-sm font-normal text-ink-tertiary">
+            {asset.tag ?? `equipamento #${asset.id}`}
+          </p>
         </div>
       ),
     },
     {
       key: 'setor',
       header: 'Setor',
-      render: (asset) => <span>{sectorName.get(asset.setorId) ?? `Setor #${asset.setorId}`}</span>,
+      render: (asset) => (
+        <span className="font-normal text-ink-secondary">
+          {sectorName.get(asset.setorId) ?? `Setor #${asset.setorId}`}
+        </span>
+      ),
     },
     {
       key: 'tipo',
       header: 'Tipo',
-      render: (asset) => <span className="text-slate-600">{asset.tipo ?? '—'}</span>,
+      render: (asset) => <span className="font-normal text-ink-secondary">{asset.tipo ?? '—'}</span>,
     },
     {
       key: 'criticidade',
@@ -159,7 +162,9 @@ export default function AssetsPage() {
     {
       key: 'criadoEm',
       header: 'Criado em',
-      render: (asset) => <span className="text-slate-500">{formatDate(asset.criadoEm)}</span>,
+      render: (asset) => (
+        <span className="font-normal text-ink-tertiary">{formatDate(asset.criadoEm)}</span>
+      ),
     },
     {
       key: 'acoes',
@@ -168,28 +173,25 @@ export default function AssetsPage() {
       render: (asset) =>
         canWrite ? (
           <div className="flex items-center justify-end gap-1">
-            <button
-              type="button"
+            <IconButton
+              aria-label={`Editar ${asset.nome}`}
+              title="Editar"
               onClick={() => {
                 setEditing(asset);
                 setActionError(null);
                 setIsFormOpen(true);
               }}
-              className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-siva-50 hover:text-bright-teal-blue"
-              aria-label={`Editar ${asset.nome}`}
-              title="Editar"
             >
               <Pencil className="size-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setAssetToDelete(asset)}
-              className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
+            </IconButton>
+            <IconButton
+              tone="danger"
               aria-label={`Excluir ${asset.nome}`}
               title="Excluir"
+              onClick={() => setAssetToDelete(asset)}
             >
               <Trash2 className="size-4" aria-hidden="true" />
-            </button>
+            </IconButton>
           </div>
         ) : null,
     },
@@ -206,7 +208,7 @@ export default function AssetsPage() {
         showScopeSelector
         actions={
           <>
-            <Button variant="outline" onClick={reload} disabled={isLoading}>
+            <Button variant="secondary" onClick={reload} disabled={isLoading}>
               <RefreshCw
                 className={isLoading ? 'size-4 animate-spin' : 'size-4'}
                 aria-hidden="true"
@@ -238,78 +240,91 @@ export default function AssetsPage() {
           </AlertMessage>
         ) : null}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <SelectField
-              name="filtroSetor"
-              label="Setor"
-              value={filterSetorId}
-              onChange={(value) => {
-                setFilterSetorId(value);
-                setPage(1);
-              }}
-              placeholder="Todos os setores"
-              options={(sectors?.items ?? []).map((sector) => ({
-                value: String(sector.id),
-                label: sector.nome,
-              }))}
+        <Card flat padding="none">
+          <div>
+            <RecordListHeader
+              title="Todos os equipamentos"
+              count={isLoading ? undefined : data?.meta.total}
+              icon={Cpu}
             />
+          </div>
 
-            <SelectField
-              name="filtroCriticidade"
-              label="Criticidade"
-              value={filterCriticidade}
-              onChange={(value) => {
-                setFilterCriticidade(value);
-                setPage(1);
-              }}
-              placeholder="Todas as criticidades"
-              options={[
-                { value: 'baixa', label: 'Baixa' },
-                { value: 'media', label: 'Média' },
-                { value: 'alta', label: 'Alta' },
-              ]}
-            />
-
-            <div className="flex items-end">
-              <Button
-                variant="outline"
-                className="w-full"
-                disabled={!hasFilters}
-                onClick={() => {
-                  setFilterSetorId('');
-                  setFilterCriticidade('');
+          <div className="flex flex-wrap items-end gap-3 px-3 pb-3">
+            <div className="min-w-40 flex-1 sm:flex-none">
+              <label htmlFor="filtro-setor" className={fieldLabelStyles}>
+                Setor
+              </label>
+              <NativeSelect
+                id="filtro-setor"
+                name="filtroSetor"
+                value={filterSetorId}
+                onChange={(event) => {
+                  setFilterSetorId(event.target.value);
                   setPage(1);
                 }}
               >
-                Limpar filtros
-              </Button>
+                <option value="">Todos os setores</option>
+                {(sectors?.items ?? []).map((sector) => (
+                  <option key={sector.id} value={String(sector.id)}>
+                    {sector.nome}
+                  </option>
+                ))}
+              </NativeSelect>
             </div>
-          </div>
-        </section>
 
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          {isLoading && !data ? (
-            <LoadingBlock label="Carregando ativos…" />
-          ) : (
-            <DataTable
-              columns={columns}
-              rows={data?.items ?? []}
-              rowKey={(asset) => asset.id}
-              caption="Equipamentos cadastrados"
-              empty={
-                <EmptyState
-                  icon={Cpu}
-                  title="Nenhum equipamento encontrado"
-                  description={
-                    hasFilters
-                      ? 'Nenhum equipamento corresponde aos filtros aplicados.'
-                      : 'Cadastre o primeiro equipamento da empresa.'
-                  }
-                />
-              }
-            />
-          )}
+            <div className="min-w-40 flex-1 sm:flex-none">
+              <label htmlFor="filtro-criticidade" className={fieldLabelStyles}>
+                Criticidade
+              </label>
+              <NativeSelect
+                id="filtro-criticidade"
+                name="filtroCriticidade"
+                value={filterCriticidade}
+                onChange={(event) => {
+                  setFilterCriticidade(event.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">Todas as criticidades</option>
+                <option value="baixa">Baixa</option>
+                <option value="media">Média</option>
+                <option value="alta">Alta</option>
+              </NativeSelect>
+            </div>
+
+            <Button
+              variant="secondary"
+              disabled={!hasFilters}
+              onClick={() => {
+                setFilterSetorId('');
+                setFilterCriticidade('');
+                setPage(1);
+              }}
+            >
+              Limpar filtros
+            </Button>
+          </div>
+
+          <DataTable
+            loading={isLoading && !data}
+            loadingLabel="Carregando ativos…"
+            selectable
+            columns={columns}
+            rows={data?.items ?? []}
+            rowKey={(asset) => asset.id}
+            caption="Equipamentos cadastrados"
+            empty={
+              <EmptyState
+                icon={Cpu}
+                title="Nenhum equipamento encontrado"
+                description={
+                  hasFilters
+                    ? 'Nenhum equipamento corresponde aos filtros aplicados.'
+                    : 'Cadastre o primeiro equipamento da empresa.'
+                }
+              />
+            }
+          />
 
           {data ? (
             <Pagination
@@ -320,7 +335,7 @@ export default function AssetsPage() {
               onPageChange={setPage}
             />
           ) : null}
-        </div>
+        </Card>
       </div>
 
       <AssetFormDialog

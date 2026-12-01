@@ -1,17 +1,21 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Pencil, Plus, RefreshCw, Trash2, UserCheck, UserX } from 'lucide-react';
+import { Pencil, Plus, RefreshCw, Trash2, UserCheck, Users, UserX } from 'lucide-react';
 
 import { AlertMessage } from '../../../components/ui/AlertMessage';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
+import { Card } from '../../../components/ui/Card';
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog';
 import { DataTable } from '../../../components/ui/DataTable';
 import type { DataTableColumn } from '../../../components/ui/DataTable';
 import { EmptyState } from '../../../components/ui/EmptyState';
-import { SelectField } from '../../../components/ui/FormField';
-import { LoadingBlock } from '../../../components/ui/LoadingBlock';
+import { fieldLabelStyles } from '../../../components/ui/form-styles';
+import { IconButton } from '../../../components/ui/IconButton';
+import { NativeSelect } from '../../../components/ui/NativeSelect';
 import { Pagination } from '../../../components/ui/Pagination';
+import { RecordChip } from '../../../components/ui/RecordChip';
+import { RecordListHeader } from '../../../components/ui/RecordListHeader';
 import { useAsyncData } from '../../../hooks/use-async-data';
 import { companyService } from '../../../services/companies/company.service';
 import { userService } from '../../../services/users/user.service';
@@ -134,8 +138,8 @@ export default function UsersPage() {
       header: 'Usuário',
       render: (user) => (
         <div className="min-w-0">
-          <p className="truncate font-semibold text-slate-900">{user.nome}</p>
-          <p className="truncate text-xs text-slate-500">{user.email}</p>
+          <RecordChip label={user.nome} />
+          <p className="mt-0.5 truncate text-sm font-normal text-ink-tertiary">{user.email}</p>
         </div>
       ),
     },
@@ -144,7 +148,7 @@ export default function UsersPage() {
       header: 'Perfil',
       render: (user) => (
         <div className="flex flex-wrap items-center gap-1.5">
-          <Badge tone="brand">{USER_TYPE_LABELS[user.tipo]}</Badge>
+          <Badge tone="neutral">{USER_TYPE_LABELS[user.tipo]}</Badge>
           {user.tipo === 'TECNICO' && user.especialidade ? (
             <Badge tone="info">{ESPECIALIDADE_LABELS[user.especialidade]}</Badge>
           ) : null}
@@ -156,19 +160,26 @@ export default function UsersPage() {
       header: 'Empresa',
       render: (user) =>
         user.empresaId === null ? (
-          <span className="text-slate-400">Acesso global</span>
+          <span className="text-ink-tertiary">Acesso global</span>
         ) : (
-          <span>{companyNameById.get(user.empresaId) ?? `ID ${user.empresaId}`}</span>
+          <span className="font-normal text-ink-secondary">
+            {companyNameById.get(user.empresaId) ?? `ID ${user.empresaId}`}
+          </span>
         ),
     },
     {
       key: 'status',
       header: 'Status',
-      render: (user) => (
-        <Badge tone={user.status === 'ATIVO' ? 'success' : 'warning'}>
-          {user.status === 'ATIVO' ? 'Ativo' : 'Inativo'}
-        </Badge>
-      ),
+      render: (user) =>
+        user.status === 'ATIVO' ? (
+          <Badge tone="success" dot>
+            Ativo
+          </Badge>
+        ) : (
+          <Badge tone="neutral" dot>
+            Inativo
+          </Badge>
+        ),
     },
     {
       key: 'acoes',
@@ -176,41 +187,36 @@ export default function UsersPage() {
       align: 'right',
       render: (user) => (
         <div className="flex items-center justify-end gap-1">
-          <button
-            type="button"
-            onClick={() => void handleToggleStatus(user)}
-            className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-siva-50 hover:text-bright-teal-blue"
+          <IconButton
             aria-label={user.status === 'ATIVO' ? `Inativar ${user.nome}` : `Ativar ${user.nome}`}
             title={user.status === 'ATIVO' ? 'Inativar' : 'Ativar'}
+            onClick={() => void handleToggleStatus(user)}
           >
             {user.status === 'ATIVO' ? (
               <UserX className="size-4" aria-hidden="true" />
             ) : (
               <UserCheck className="size-4" aria-hidden="true" />
             )}
-          </button>
-          <button
-            type="button"
+          </IconButton>
+          <IconButton
+            aria-label={`Editar ${user.nome}`}
+            title="Editar"
             onClick={() => {
               setEditing(user);
               setActionError(null);
               setIsFormOpen(true);
             }}
-            className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-siva-50 hover:text-bright-teal-blue"
-            aria-label={`Editar ${user.nome}`}
-            title="Editar"
           >
             <Pencil className="size-4" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setUserToDelete(user)}
-            className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
+          </IconButton>
+          <IconButton
+            tone="danger"
             aria-label={`Excluir ${user.nome}`}
             title="Excluir"
+            onClick={() => setUserToDelete(user)}
           >
             <Trash2 className="size-4" aria-hidden="true" />
-          </button>
+          </IconButton>
         </div>
       ),
     },
@@ -226,11 +232,8 @@ export default function UsersPage() {
         onOpenMenu={openMenu}
         actions={
           <>
-            <Button variant="outline" onClick={reload} disabled={isLoading}>
-              <RefreshCw
-                className={isLoading ? 'size-4 animate-spin' : 'size-4'}
-                aria-hidden="true"
-              />
+            <Button variant="secondary" onClick={reload} loading={isLoading}>
+              <RefreshCw className="size-4" aria-hidden="true" />
               Atualizar
             </Button>
             <Button
@@ -256,94 +259,102 @@ export default function UsersPage() {
           </AlertMessage>
         ) : null}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <SelectField
-              name="filtroEmpresa"
-              label="Empresa"
-              value={filterEmpresaId}
-              onChange={(value) => {
-                setFilterEmpresaId(value);
-                setPage(1);
-              }}
-              placeholder="Todas as empresas"
-              options={(companies?.items ?? []).map((company) => ({
-                value: String(company.id),
-                label: company.nome,
-              }))}
+        <Card flat padding="none">
+          <div>
+            <RecordListHeader
+              title="Todos os usuários"
+              count={isLoading ? undefined : data?.meta.total}
+              icon={Users}
             />
+          </div>
 
-            <SelectField
-              name="filtroTipo"
-              label="Perfil"
-              value={filterTipo}
-              onChange={(value) => {
-                setFilterTipo(value as UserType | '');
-                setPage(1);
-              }}
-              placeholder="Todos os perfis"
-              options={[
-                { value: 'ADMIN', label: 'Administrador' },
-                { value: 'GESTOR', label: 'Gestor' },
-                { value: 'TECNICO', label: 'Técnico' },
-              ]}
-            />
-
-            <SelectField
-              name="filtroStatus"
-              label="Status"
-              value={filterStatus}
-              onChange={(value) => {
-                setFilterStatus(value as StatusUsuario | '');
-                setPage(1);
-              }}
-              placeholder="Todos os status"
-              options={[
-                { value: 'ATIVO', label: 'Ativo' },
-                { value: 'INATIVO', label: 'Inativo' },
-              ]}
-            />
-
-            <div className="flex items-end">
-              <Button
-                variant="outline"
-                className="w-full"
-                disabled={!hasFilters}
-                onClick={() => {
-                  setFilterTipo('');
-                  setFilterStatus('');
-                  setFilterEmpresaId('');
+          <div className="flex flex-wrap items-end gap-3 px-3 pb-3">
+            <label className="flex w-full flex-col sm:w-56">
+              <span className={fieldLabelStyles}>Empresa</span>
+              <NativeSelect
+                name="filtroEmpresa"
+                value={filterEmpresaId}
+                onChange={(event) => {
+                  setFilterEmpresaId(event.target.value);
                   setPage(1);
                 }}
               >
-                Limpar filtros
-              </Button>
-            </div>
-          </div>
-        </section>
+                <option value="">Todas as empresas</option>
+                {(companies?.items ?? []).map((company) => (
+                  <option key={company.id} value={String(company.id)}>
+                    {company.nome}
+                  </option>
+                ))}
+              </NativeSelect>
+            </label>
 
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          {isLoading && !data ? (
-            <LoadingBlock label="Carregando usuários…" />
-          ) : (
-            <DataTable
-              columns={columns}
-              rows={data?.items ?? []}
-              rowKey={(user) => user.id}
-              caption="Usuários cadastrados"
-              empty={
-                <EmptyState
-                  icon={UserCheck}
-                  title="Nenhum usuário encontrado"
-                  description={
-                    hasFilters
-                      ? 'Nenhum usuário corresponde aos filtros aplicados.'
-                      : 'Cadastre o primeiro usuário para dar acesso ao sistema.'
-                  }
-                />
-              }
-            />
-          )}
+            <label className="flex w-full flex-col sm:w-48">
+              <span className={fieldLabelStyles}>Perfil</span>
+              <NativeSelect
+                name="filtroTipo"
+                value={filterTipo}
+                onChange={(event) => {
+                  setFilterTipo(event.target.value as UserType | '');
+                  setPage(1);
+                }}
+              >
+                <option value="">Todos os perfis</option>
+                <option value="ADMIN">Administrador</option>
+                <option value="GESTOR">Gestor</option>
+                <option value="TECNICO">Técnico</option>
+              </NativeSelect>
+            </label>
+
+            <label className="flex w-full flex-col sm:w-44">
+              <span className={fieldLabelStyles}>Status</span>
+              <NativeSelect
+                name="filtroStatus"
+                value={filterStatus}
+                onChange={(event) => {
+                  setFilterStatus(event.target.value as StatusUsuario | '');
+                  setPage(1);
+                }}
+              >
+                <option value="">Todos os status</option>
+                <option value="ATIVO">Ativo</option>
+                <option value="INATIVO">Inativo</option>
+              </NativeSelect>
+            </label>
+
+            <Button
+              variant="secondary"
+              disabled={!hasFilters}
+              onClick={() => {
+                setFilterTipo('');
+                setFilterStatus('');
+                setFilterEmpresaId('');
+                setPage(1);
+              }}
+            >
+              Limpar filtros
+            </Button>
+          </div>
+
+          <DataTable
+            loading={isLoading && !data}
+            loadingLabel="Carregando usuários…"
+            selectable
+            columns={columns}
+            rows={data?.items ?? []}
+            rowKey={(user) => user.id}
+            caption="Usuários cadastrados"
+            empty={
+              <EmptyState
+                icon={UserCheck}
+                title="Nenhum usuário encontrado"
+                description={
+                  hasFilters
+                    ? 'Nenhum usuário corresponde aos filtros aplicados.'
+                    : 'Cadastre o primeiro usuário para dar acesso ao sistema.'
+                }
+              />
+            }
+          />
 
           {data ? (
             <Pagination
@@ -354,7 +365,7 @@ export default function UsersPage() {
               onPageChange={setPage}
             />
           ) : null}
-        </div>
+        </Card>
       </div>
 
       <UserFormDialog

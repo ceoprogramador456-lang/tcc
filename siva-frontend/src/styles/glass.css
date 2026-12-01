@@ -1,0 +1,43 @@
+/*
+  Liquid Glass (Trama DS), aproximação web do material do iOS 26: fundo translúcido, desfoque com
+  saturação, borda de luz (inset) e um brilho suave no canto superior esquerdo. Não há refração
+  real: o vidro lê o que está atrás pelo desfoque.
+
+  Uso restrito aos dropdowns (menus que flutuam sobre a lista, como o de busca e filtros):
+  .trp-glass-float. É a única camada com sombra. Só tokens do tema (--glass-*).
+*/
+.trp-glass-float {
+  background-color: var(--glass-fill-strong);
+  background-image: linear-gradient(135deg, var(--glass-sheen), transparent 38%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  backdrop-filter: blur(32px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-edge),
+    inset 1px 1px 0 0 var(--glass-hi),
+    0 24px 48px -16px rgb(0 0 0 / 0.35);
+}
+
+/* Reduzir transparência (sistema) ou navegador sem backdrop-filter: superfície sólida, sem vidro fingido. */
+@media (prefers-reduced-transparency: reduce) {
+  .trp-glass-float {
+    background-color: var(--bg-secondary);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .trp-glass-float {
+    background-color: var(--bg-secondary);
+    background-image: none;
+  }
+}
+
+/* Mesma escolha, vinda de Configurações. */
+.reduce-transparency .trp-glass-float {
+  background-color: var(--bg-secondary);
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

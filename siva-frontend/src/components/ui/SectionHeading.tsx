@@ -5,59 +5,26 @@ export interface SectionHeadingProps {
   title: string;
   description?: string;
   align?: 'left' | 'center';
-  /** `dark` para seções de fundo escuro (textos claros). */
-  tone?: 'light' | 'dark';
   className?: string;
 }
 
+/** Título de seção (Trama DS): sobrerótulo em caixa baixa, título 32 px e descrição em texto secundário. */
 export function SectionHeading({
   eyebrow,
   title,
   description,
   align = 'center',
-  tone = 'light',
   className,
 }: SectionHeadingProps) {
-  const isDark = tone === 'dark';
-
   return (
     <div
-      className={cn(
-        'max-w-2xl',
-        align === 'center' ? 'mx-auto text-center' : 'text-left',
-        className,
-      )}
+      className={cn('max-w-2xl', align === 'center' ? 'mx-auto text-center' : 'text-left', className)}
     >
-      {eyebrow ? (
-        <p
-          className={cn(
-            'mb-3 text-xs font-semibold uppercase tracking-[0.18em]',
-            isDark ? 'text-cool-sky' : 'text-bright-teal-blue',
-          )}
-        >
-          {eyebrow}
-        </p>
-      ) : null}
+      {eyebrow ? <p className="mb-3 text-sm font-medium text-accent-text">{eyebrow}</p> : null}
 
-      <h2
-        className={cn(
-          'text-3xl font-bold tracking-tight sm:text-4xl',
-          isDark ? 'text-white' : 'text-slate-900',
-        )}
-      >
-        {title}
-      </h2>
+      <h2 className="text-3xl font-medium tracking-tight text-ink">{title}</h2>
 
-      {description ? (
-        <p
-          className={cn(
-            'mt-4 text-base leading-relaxed sm:text-lg',
-            isDark ? 'text-slate-300' : 'text-slate-600',
-          )}
-        >
-          {description}
-        </p>
-      ) : null}
+      {description ? <p className="mt-4 text-lg text-ink-secondary">{description}</p> : null}
     </div>
   );
 }

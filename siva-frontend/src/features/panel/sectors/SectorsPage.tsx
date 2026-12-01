@@ -4,13 +4,17 @@ import { Boxes, Eye, Pencil, Plus, RefreshCw, Trash2, Warehouse } from 'lucide-r
 import { AlertMessage } from '../../../components/ui/AlertMessage';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
+import { Card } from '../../../components/ui/Card';
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog';
 import { DataTable } from '../../../components/ui/DataTable';
 import type { DataTableColumn } from '../../../components/ui/DataTable';
 import { EmptyState } from '../../../components/ui/EmptyState';
+import { IconButton } from '../../../components/ui/IconButton';
 import { LoadingBlock } from '../../../components/ui/LoadingBlock';
 import { Modal } from '../../../components/ui/Modal';
 import { Pagination } from '../../../components/ui/Pagination';
+import { RecordChip } from '../../../components/ui/RecordChip';
+import { RecordListHeader } from '../../../components/ui/RecordListHeader';
 import { useAsyncData } from '../../../hooks/use-async-data';
 import { assetService } from '../../../services/assets/asset.service';
 import { sectorService } from '../../../services/sectors/sector.service';
@@ -92,24 +96,21 @@ export default function SectorsPage() {
     {
       key: 'nome',
       header: 'Setor',
-      render: (sector) => (
-        <div className="flex items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-siva-50 text-bright-teal-blue">
-            <Warehouse className="size-4" aria-hidden="true" />
-          </span>
-          <span className="font-semibold text-slate-900">{sector.nome}</span>
-        </div>
-      ),
+      render: (sector) => <RecordChip label={sector.nome} />,
     },
     {
       key: 'empresa',
       header: 'Empresa',
-      render: (sector) => <span className="text-slate-600">Empresa #{sector.empresaId}</span>,
+      render: (sector) => (
+        <span className="font-normal text-ink-secondary">Empresa #{sector.empresaId}</span>
+      ),
     },
     {
       key: 'criadoEm',
       header: 'Criado em',
-      render: (sector) => <span className="text-slate-500">{formatDate(sector.criadoEm)}</span>,
+      render: (sector) => (
+        <span className="font-normal text-ink-tertiary">{formatDate(sector.criadoEm)}</span>
+      ),
     },
     {
       key: 'acoes',
@@ -117,40 +118,35 @@ export default function SectorsPage() {
       align: 'right',
       render: (sector) => (
         <div className="flex items-center justify-end gap-1">
-          <button
-            type="button"
-            onClick={() => setDetails(sector)}
-            className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-siva-50 hover:text-bright-teal-blue"
+          <IconButton
             aria-label={`Ver equipamentos de ${sector.nome}`}
             title="Ver equipamentos"
+            onClick={() => setDetails(sector)}
           >
             <Eye className="size-4" aria-hidden="true" />
-          </button>
+          </IconButton>
 
           {canWrite ? (
             <>
-              <button
-                type="button"
+              <IconButton
+                aria-label={`Editar ${sector.nome}`}
+                title="Editar"
                 onClick={() => {
                   setEditing(sector);
                   setActionError(null);
                   setIsFormOpen(true);
                 }}
-                className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-siva-50 hover:text-bright-teal-blue"
-                aria-label={`Editar ${sector.nome}`}
-                title="Editar"
               >
                 <Pencil className="size-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setSectorToDelete(sector)}
-                className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
+              </IconButton>
+              <IconButton
+                tone="danger"
                 aria-label={`Excluir ${sector.nome}`}
                 title="Excluir"
+                onClick={() => setSectorToDelete(sector)}
               >
                 <Trash2 className="size-4" aria-hidden="true" />
-              </button>
+              </IconButton>
             </>
           ) : null}
         </div>
@@ -167,7 +163,7 @@ export default function SectorsPage() {
         showScopeSelector
         actions={
           <>
-            <Button variant="outline" onClick={reload} disabled={isLoading}>
+            <Button variant="secondary" onClick={reload} disabled={isLoading}>
               <RefreshCw
                 className={isLoading ? 'size-4 animate-spin' : 'size-4'}
                 aria-hidden="true"
@@ -199,28 +195,35 @@ export default function SectorsPage() {
           </AlertMessage>
         ) : null}
 
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          {isLoading && !data ? (
-            <LoadingBlock label="Carregando setores…" />
-          ) : (
-            <DataTable
-              columns={columns}
-              rows={data?.items ?? []}
-              rowKey={(sector) => sector.id}
-              caption="Setores cadastrados"
-              empty={
-                <EmptyState
-                  icon={Warehouse}
-                  title="Nenhum setor encontrado"
-                  description={
-                    canWrite
-                      ? 'Cadastre o primeiro setor para começar a organizar equipamentos e dispositivos.'
-                      : 'A empresa ainda não possui setores cadastrados.'
-                  }
-                />
-              }
+        <Card flat padding="none">
+          <div>
+            <RecordListHeader
+              title="Todos os setores"
+              count={isLoading ? undefined : data?.meta.total}
+              icon={Warehouse}
             />
-          )}
+          </div>
+
+          <DataTable
+            loading={isLoading && !data}
+            loadingLabel="Carregando setores…"
+            selectable
+            columns={columns}
+            rows={data?.items ?? []}
+            rowKey={(sector) => sector.id}
+            caption="Setores cadastrados"
+            empty={
+              <EmptyState
+                icon={Warehouse}
+                title="Nenhum setor encontrado"
+                description={
+                  canWrite
+                    ? 'Cadastre o primeiro setor para começar a organizar equipamentos e dispositivos.'
+                    : 'A empresa ainda não possui setores cadastrados.'
+                }
+              />
+            }
+          />
 
           {data ? (
             <Pagination
@@ -231,7 +234,7 @@ export default function SectorsPage() {
               onPageChange={setPage}
             />
           ) : null}
-        </div>
+        </Card>
       </div>
 
       <SectorFormDialog
@@ -295,12 +298,12 @@ function SectorDetailsDialog({ sector, token, onClose }: SectorDetailsDialogProp
           description="Cadastre equipamentos em Equipamentos para vincular máquinas a este setor."
         />
       ) : (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-line-light">
           {(data?.items ?? []).map((ativo: Asset) => (
             <li key={ativo.id} className="flex items-center justify-between gap-3 py-3">
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-slate-800">{ativo.nome}</p>
-                <p className="truncate font-mono text-xs text-slate-500">
+                <p className="truncate text-base font-medium text-ink">{ativo.nome}</p>
+                <p className="truncate font-mono text-sm text-ink-tertiary">
                   {ativo.tag ?? `equipamento #${ativo.id}`}
                 </p>
               </div>

@@ -83,6 +83,7 @@ function DeviceFormDialogBody({ open, device, sectors, onClose, onSubmit }: Devi
 
   return (
     <Modal
+      placement="right"
       open={open}
       onClose={onClose}
       title={isEditing ? 'Editar dispositivo' : 'Cadastrar dispositivo'}
@@ -94,10 +95,10 @@ function DeviceFormDialogBody({ open, device, sectors, onClose, onSubmit }: Devi
       size="sm"
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={isSaving}>
+          <Button variant="secondary" onClick={onClose} disabled={isSaving}>
             Cancelar
           </Button>
-          <Button onClick={() => void handleSubmit()} disabled={isSaving}>
+          <Button onClick={() => void handleSubmit()} loading={isSaving}>
             {isSaving ? 'Salvando…' : isEditing ? 'Salvar alterações' : 'Cadastrar dispositivo'}
           </Button>
         </>

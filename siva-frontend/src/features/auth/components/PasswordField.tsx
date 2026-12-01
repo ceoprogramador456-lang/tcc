@@ -46,7 +46,7 @@ export function PasswordField({
           disabled={disabled}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`${inputStyles(Boolean(error))} pr-12`}
+          className={`${inputStyles(Boolean(error))} pr-9`}
         />
 
         <button
@@ -55,9 +55,9 @@ export function PasswordField({
           disabled={disabled}
           aria-label={isVisible ? 'Ocultar senha' : 'Mostrar senha'}
           aria-pressed={isVisible}
-          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-bright-teal-blue transition-colors hover:text-siva-600 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-bright-teal-blue disabled:cursor-not-allowed disabled:opacity-50"
+          className="absolute inset-y-0 right-0 flex w-8 items-center justify-center rounded-r-sm text-ink-tertiary transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {isVisible ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
+          {isVisible ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
         </button>
       </div>
 

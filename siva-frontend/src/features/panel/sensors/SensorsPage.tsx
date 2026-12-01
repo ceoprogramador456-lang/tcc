@@ -1,16 +1,20 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Pencil, Plus, Radio, RefreshCw, Trash2 } from 'lucide-react';
 
 import { AlertMessage } from '../../../components/ui/AlertMessage';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
+import { Card } from '../../../components/ui/Card';
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog';
 import { DataTable } from '../../../components/ui/DataTable';
 import type { DataTableColumn } from '../../../components/ui/DataTable';
 import { EmptyState } from '../../../components/ui/EmptyState';
-import { SelectField } from '../../../components/ui/FormField';
-import { LoadingBlock } from '../../../components/ui/LoadingBlock';
+import { IconButton } from '../../../components/ui/IconButton';
+import { NativeSelect } from '../../../components/ui/NativeSelect';
 import { Pagination } from '../../../components/ui/Pagination';
+import { RecordChip } from '../../../components/ui/RecordChip';
+import { RecordListHeader } from '../../../components/ui/RecordListHeader';
+import { fieldLabelStyles } from '../../../components/ui/form-styles';
 import { useAsyncData } from '../../../hooks/use-async-data';
 import { assetService } from '../../../services/assets/asset.service';
 import { deviceService } from '../../../services/devices/device.service';
@@ -30,6 +34,43 @@ import { SensorFormDialog } from './components/SensorFormDialog';
 import type { SensorSubmitPayload } from './components/SensorFormDialog';
 
 const PAGE_SIZE = 10;
+/** A API não tem busca por texto: ao buscar, traz até 100 sensores e filtra aqui. */
+const SEARCH_PAGE_SIZE = 100;
+
+interface FilterSelectProps {
+  name: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  options: { value: string; label: string }[];
+}
+
+/** Filtro da barra: rótulo visível + `NativeSelect`, com a opção "Todos" vazia. */
+function FilterSelect({ name, label, value, onChange, placeholder, options }: FilterSelectProps) {
+  const id = useId();
+
+  return (
+    <div className="min-w-40 flex-1">
+      <label htmlFor={id} className={fieldLabelStyles}>
+        {label}
+      </label>
+      <NativeSelect
+        id={id}
+        name={name}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <option value="">{placeholder}</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </NativeSelect>
+    </div>
+  );
+}
 
 export default function SensorsPage() {
   const { openMenu } = usePanelLayout();
@@ -42,6 +83,7 @@ export default function SensorsPage() {
   const [filterAtivoId, setFilterAtivoId] = useState('');
   const [filterEsp32Id, setFilterEsp32Id] = useState('');
   const [filterAtivoStatus, setFilterAtivoStatus] = useState('');
+  const [query, setQuery] = useState('');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editing, setEditing] = useState<Sensor | null>(null);
   const [sensorToDelete, setSensorToDelete] = useState<Sensor | null>(null);
@@ -78,23 +120,44 @@ export default function SensorsPage() {
     });
   }, scopeKey);
 
+  const searching = query.trim() !== '';
+
   const { data, isLoading, error, reload } = useAsyncData(() => {
     if (!session) return Promise.reject(new Error('Sessão expirada.'));
     return sensorService.list(session.token, {
-      page,
-      pageSize: PAGE_SIZE,
+      page: searching ? 1 : page,
+      pageSize: searching ? SEARCH_PAGE_SIZE : PAGE_SIZE,
       empresaId: empresaId ?? undefined,
       ativoId: filterAtivoId ? Number(filterAtivoId) : null,
       esp32Id: filterEsp32Id ? Number(filterEsp32Id) : null,
       ativoStatus: filterAtivoStatus === '' ? null : filterAtivoStatus === 'ativo',
     });
-  }, `${scopeKey}:${page}:${filterAtivoId}:${filterEsp32Id}:${filterAtivoStatus}`);
+  }, `${scopeKey}:${searching ? 'busca' : page}:${filterAtivoId}:${filterEsp32Id}:${filterAtivoStatus}`);
 
   if (!session) return null;
 
   const sectorById = new Map<number, Sector>((sectors?.items ?? []).map((s) => [s.id, s]));
   const assetById = new Map<number, Asset>((assets?.items ?? []).map((a) => [a.id, a]));
   const deviceById = new Map<number, Device>((devices?.items ?? []).map((d) => [d.id, d]));
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const visibleSensors = (data?.items ?? []).filter((sensor) => {
+    if (!searching) return true;
+    const asset = assetById.get(sensor.ativoId);
+    const device = deviceById.get(sensor.esp32Id);
+    const haystack = [
+      sensor.tag,
+      sensor.sensorId,
+      sensor.descricao,
+      asset?.nome,
+      asset?.tag,
+      device?.espId,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(normalizedQuery);
+  });
 
   const handleSubmit = async (submit: SensorSubmitPayload): Promise<void> => {
     if (submit.mode === 'update' && editing) {
@@ -153,16 +216,11 @@ export default function SensorsPage() {
       key: 'sensor',
       header: 'Sensor',
       render: (sensor) => (
-        <div className="flex items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-siva-50 text-bright-teal-blue">
-            <Radio className="size-4" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <p className="truncate font-semibold text-slate-900">
-              {sensor.tag ?? `Sensor #${sensor.id}`}
-            </p>
-            <p className="truncate font-mono text-xs text-slate-500">{sensor.sensorId}</p>
-          </div>
+        <div className="min-w-0">
+          <RecordChip label={sensor.tag ?? `Sensor #${sensor.id}`} />
+          <p className="mt-0.5 truncate font-mono text-sm font-normal text-ink-tertiary">
+            {sensor.sensorId}
+          </p>
         </div>
       ),
     },
@@ -174,10 +232,10 @@ export default function SensorsPage() {
         const sector = asset ? sectorById.get(asset.setorId) : undefined;
         return (
           <div className="min-w-0">
-            <p className="truncate text-slate-700">
+            <p className="truncate font-normal text-ink-secondary">
               {asset?.nome ?? `Equipamento #${sensor.ativoId}`}
             </p>
-            <p className="truncate text-xs text-slate-500">
+            <p className="truncate text-sm font-normal text-ink-tertiary">
               {sector?.nome ?? `Setor #${asset?.setorId ?? '—'}`}
             </p>
           </div>
@@ -191,10 +249,10 @@ export default function SensorsPage() {
         const device = deviceById.get(sensor.esp32Id);
         return (
           <div className="min-w-0">
-            <p className="truncate font-mono text-xs text-slate-700">
+            <p className="truncate font-mono text-sm font-normal text-ink-secondary">
               {device?.espId ?? `ESP32 #${sensor.esp32Id}`}
             </p>
-            <Badge tone={device?.online ? 'success' : 'warning'} className="mt-1">
+            <Badge tone={device?.online ? 'success' : 'neutral'} dot className="mt-1">
               {device?.online ? 'Online' : 'Offline'}
             </Badge>
           </div>
@@ -205,7 +263,7 @@ export default function SensorsPage() {
       key: 'status',
       header: 'Ativação',
       render: (sensor) => (
-        <Badge tone={sensor.ativoStatus ? 'success' : 'neutral'}>
+        <Badge tone={sensor.ativoStatus ? 'success' : 'neutral'} dot>
           {sensor.ativoStatus ? 'Ativo' : 'Inativo'}
         </Badge>
       ),
@@ -213,7 +271,9 @@ export default function SensorsPage() {
     {
       key: 'criadoEm',
       header: 'Criado em',
-      render: (sensor) => <span className="text-slate-500">{formatDate(sensor.criadoEm)}</span>,
+      render: (sensor) => (
+        <span className="font-normal text-ink-tertiary">{formatDate(sensor.criadoEm)}</span>
+      ),
     },
     {
       key: 'acoes',
@@ -225,7 +285,7 @@ export default function SensorsPage() {
             <button
               type="button"
               onClick={() => void handleToggleStatus(sensor)}
-              className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-siva-50 hover:text-bright-teal-blue"
+              className="inline-flex items-center rounded-sm"
               aria-label={
                 sensor.ativoStatus
                   ? `Desativar ${sensor.tag ?? sensor.id}`
@@ -233,38 +293,38 @@ export default function SensorsPage() {
               }
               title={sensor.ativoStatus ? 'Desativar' : 'Ativar'}
             >
-              <Badge tone={sensor.ativoStatus ? 'success' : 'neutral'}>
+              <Badge tone={sensor.ativoStatus ? 'success' : 'neutral'} dot>
                 {sensor.ativoStatus ? 'On' : 'Off'}
               </Badge>
             </button>
-            <button
-              type="button"
+            <IconButton
+              aria-label={`Editar ${sensor.tag ?? sensor.id}`}
+              title="Editar"
               onClick={() => {
                 setEditing(sensor);
                 setActionError(null);
                 setIsFormOpen(true);
               }}
-              className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-siva-50 hover:text-bright-teal-blue"
-              aria-label={`Editar ${sensor.tag ?? sensor.id}`}
-              title="Editar"
             >
               <Pencil className="size-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setSensorToDelete(sensor)}
-              className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
+            </IconButton>
+            <IconButton
+              tone="danger"
               aria-label={`Excluir ${sensor.tag ?? sensor.id}`}
               title="Excluir"
+              onClick={() => setSensorToDelete(sensor)}
             >
               <Trash2 className="size-4" aria-hidden="true" />
-            </button>
+            </IconButton>
           </div>
         ) : null,
     },
   ];
 
   const hasFilters = filterAtivoId !== '' || filterEsp32Id !== '' || filterAtivoStatus !== '';
+  const activeCount = [filterSetorId, filterAtivoId, filterEsp32Id, filterAtivoStatus, query.trim()].filter(
+    (value) => value !== '',
+  ).length;
 
   const availableAssets = filterSetorId
     ? (assets?.items ?? []).filter((asset) => asset.setorId === Number(filterSetorId))
@@ -282,7 +342,7 @@ export default function SensorsPage() {
         showScopeSelector
         actions={
           <>
-            <Button variant="outline" onClick={reload} disabled={isLoading}>
+            <Button variant="secondary" onClick={reload} disabled={isLoading}>
               <RefreshCw
                 className={isLoading ? 'size-4 animate-spin' : 'size-4'}
                 aria-hidden="true"
@@ -314,113 +374,119 @@ export default function SensorsPage() {
           </AlertMessage>
         ) : null}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <SelectField
-              name="filtroSetor"
-              label="Setor"
-              value={filterSetorId}
-              onChange={(value) => {
-                setFilterSetorId(value);
-                setFilterAtivoId('');
-                setFilterEsp32Id('');
+        <Card flat padding="none">
+          <RecordListHeader
+            title="Todos os sensores"
+            count={isLoading ? undefined : searching ? visibleSensors.length : data?.meta.total}
+            icon={Radio}
+            search={{
+              value: query,
+              onChange: (value) => {
+                setQuery(value);
                 setPage(1);
-              }}
-              placeholder="Todos os setores"
-              options={(sectors?.items ?? []).map((sector) => ({
-                value: String(sector.id),
-                label: sector.nome,
-              }))}
-            />
+              },
+              label: "Buscar sensor",
+              placeholder: "Buscar por tag, identificador, equipamento ou dispositivo",
+            }}
+            activeCount={activeCount}
+            onClear={() => {
+              setQuery("");
+              setFilterSetorId("");
+              setFilterAtivoId("");
+              setFilterEsp32Id("");
+              setFilterAtivoStatus("");
+              setPage(1);
+            }}
+            filters={
+              <>
+          <FilterSelect
+            name="filtroSetor"
+            label="Setor"
+            value={filterSetorId}
+            onChange={(value) => {
+              setFilterSetorId(value);
+              setFilterAtivoId('');
+              setFilterEsp32Id('');
+              setPage(1);
+            }}
+            placeholder="Todos os setores"
+            options={(sectors?.items ?? []).map((sector) => ({
+              value: String(sector.id),
+              label: sector.nome,
+            }))}
+          />
 
-            <SelectField
-              name="filtroAtivo"
-              label="Equipamento"
-              value={filterAtivoId}
-              onChange={(value) => {
-                setFilterAtivoId(value);
-                setPage(1);
-              }}
-              placeholder="Todos os ativos"
-              options={availableAssets.map((asset) => ({
-                value: String(asset.id),
-                label: asset.tag ? `${asset.nome} (${asset.tag})` : asset.nome,
-              }))}
-            />
+          <FilterSelect
+            name="filtroAtivo"
+            label="Equipamento"
+            value={filterAtivoId}
+            onChange={(value) => {
+              setFilterAtivoId(value);
+              setPage(1);
+            }}
+            placeholder="Todos os ativos"
+            options={availableAssets.map((asset) => ({
+              value: String(asset.id),
+              label: asset.tag ? `${asset.nome} (${asset.tag})` : asset.nome,
+            }))}
+          />
 
-            <SelectField
-              name="filtroEsp32"
-              label="Dispositivo"
-              value={filterEsp32Id}
-              onChange={(value) => {
-                setFilterEsp32Id(value);
-                setPage(1);
-              }}
-              placeholder="Todos os dispositivos"
-              options={availableDevices.map((device) => ({
-                value: String(device.id),
-                label: device.espId,
-              }))}
-            />
+          <FilterSelect
+            name="filtroEsp32"
+            label="Dispositivo"
+            value={filterEsp32Id}
+            onChange={(value) => {
+              setFilterEsp32Id(value);
+              setPage(1);
+            }}
+            placeholder="Todos os dispositivos"
+            options={availableDevices.map((device) => ({
+              value: String(device.id),
+              label: device.espId,
+            }))}
+          />
 
-            <SelectField
-              name="filtroStatus"
-              label="Ativação"
-              value={filterAtivoStatus}
-              onChange={(value) => {
-                setFilterAtivoStatus(value);
-                setPage(1);
-              }}
-              placeholder="Todos"
-              options={[
-                { value: 'ativo', label: 'Ativo' },
-                { value: 'inativo', label: 'Inativo' },
-              ]}
-            />
-          </div>
+          <FilterSelect
+            name="filtroStatus"
+            label="Ativação"
+            value={filterAtivoStatus}
+            onChange={(value) => {
+              setFilterAtivoStatus(value);
+              setPage(1);
+            }}
+            placeholder="Todos"
+            options={[
+              { value: 'ativo', label: 'Ativo' },
+              { value: 'inativo', label: 'Inativo' },
+            ]}
+          />
 
-          {hasFilters ? (
-            <div className="mt-3">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setFilterAtivoId('');
-                  setFilterEsp32Id('');
-                  setFilterAtivoStatus('');
-                  setPage(1);
-                }}
-              >
-                Limpar filtros
-              </Button>
-            </div>
-          ) : null}
-        </section>
+              </>
+            }
+          />
 
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          {isLoading && !data ? (
-            <LoadingBlock label="Carregando sensores…" />
-          ) : (
-            <DataTable
-              columns={columns}
-              rows={data?.items ?? []}
-              rowKey={(sensor) => sensor.id}
-              caption="Sensores cadastrados"
-              empty={
-                <EmptyState
-                  icon={Radio}
-                  title="Nenhum sensor encontrado"
-                  description={
-                    hasFilters
-                      ? 'Nenhum sensor corresponde aos filtros aplicados.'
-                      : 'Cadastre um sensor vinculando um equipamento e um dispositivo do mesmo setor.'
-                  }
-                />
-              }
-            />
-          )}
+          <DataTable
+            loading={isLoading && !data}
+            loadingLabel="Carregando sensores…"
+            selectable
+            columns={columns}
+            rows={visibleSensors}
+            rowKey={(sensor) => sensor.id}
+            caption="Sensores cadastrados"
+            empty={
+              <EmptyState
+                icon={Radio}
+                title="Nenhum sensor encontrado"
+                description={
+                  hasFilters || searching
+                    ? 'Nenhum sensor corresponde à busca ou aos filtros aplicados.'
+                    : 'Cadastre um sensor vinculando um equipamento e um dispositivo do mesmo setor.'
+                }
+              />
+            }
+          />
 
-          {data ? (
+          {data && !searching ? (
             <Pagination
               page={data.meta.page}
               totalPages={data.meta.totalPages}
@@ -429,7 +495,7 @@ export default function SensorsPage() {
               onPageChange={setPage}
             />
           ) : null}
-        </div>
+        </Card>
       </div>
 
       <SensorFormDialog

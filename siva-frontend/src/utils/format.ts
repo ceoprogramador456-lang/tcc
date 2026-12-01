@@ -22,3 +22,11 @@ export function formatDateTime(value: string | null | undefined): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '—' : dateTimeFormatter.format(date);
 }
+
+/** Formata com uma casa decimal apenas quando há fração — evita "12,0". */
+export function formatMetric(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return Number.isInteger(rounded)
+    ? rounded.toLocaleString('pt-BR')
+    : rounded.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
