@@ -1,13 +1,8 @@
 import { Activity, Cpu, LayoutDashboard, Radio, Warehouse } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 
-export interface PanelNavItem {
-  to: string;
-  label: string;
-  description: string;
-  icon: LucideIcon;
-  end?: boolean;
-}
+import type { NavEntry } from '../../../components/shell/navigation';
+
+export type PanelNavItem = NavEntry;
 
 /** Navegação da área operacional (disponível para qualquer usuário autenticado). */
 export const PANEL_NAV_ITEMS: PanelNavItem[] = [

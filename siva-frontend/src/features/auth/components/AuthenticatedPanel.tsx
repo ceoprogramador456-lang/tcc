@@ -33,31 +33,31 @@ function describeCompany(user: PublicUser): string {
 export function AuthenticatedPanel({ user, onSignOut }: AuthenticatedPanelProps) {
   return (
     <div className="text-center">
-      <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-cool-sky/15 text-cool-sky">
-        <CircleCheck className="size-8" aria-hidden="true" />
+      <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-tag-green-bg text-tag-green-text">
+        <CircleCheck className="size-6" aria-hidden="true" />
       </span>
 
-      <h1 className="mt-5 text-2xl font-bold text-white">Sessão iniciada</h1>
-      <p className="mt-2 text-sm text-slate-300">
-        Bem-vindo, <span className="font-semibold text-white">{user.nome}</span>.
+      <h1 className="mt-5 text-xl font-medium text-ink">Sessão iniciada</h1>
+      <p className="mt-2 text-base text-ink-secondary">
+        Bem-vindo, <span className="font-medium text-ink">{user.nome}</span>.
       </p>
 
-      <dl className="mt-6 space-y-3 rounded-xl border border-white/10 bg-siva-950/40 px-4 py-4 text-left text-sm">
+      <dl className="mt-6 space-y-3 rounded-md border border-line bg-paper2 px-4 py-4 text-left text-base">
         <div className="flex items-start justify-between gap-4">
-          <dt className="text-slate-400">E-mail</dt>
-          <dd className="text-right font-medium text-white">{user.email}</dd>
+          <dt className="text-ink-tertiary">E-mail</dt>
+          <dd className="text-right font-medium text-ink">{user.email}</dd>
         </div>
         <div className="flex items-start justify-between gap-4">
-          <dt className="text-slate-400">Perfil</dt>
-          <dd className="text-right font-medium text-white">{describeRole(user)}</dd>
+          <dt className="text-ink-tertiary">Perfil</dt>
+          <dd className="text-right font-medium text-ink">{describeRole(user)}</dd>
         </div>
         <div className="flex items-start justify-between gap-4">
-          <dt className="text-slate-400">Empresa</dt>
-          <dd className="text-right font-medium text-white">{describeCompany(user)}</dd>
+          <dt className="text-ink-tertiary">Empresa</dt>
+          <dd className="text-right font-medium text-ink">{describeCompany(user)}</dd>
         </div>
       </dl>
 
-      <p className="mt-5 text-sm leading-relaxed text-slate-400">
+      <p className="mt-5 text-base leading-relaxed text-ink-tertiary">
         {user.tipo === 'ADMIN'
           ? 'O painel do SIVA está em construção. Em breve, sensores, leituras de vazão e manutenção estarão disponíveis nesta mesma tela.'
           : 'A área administrativa do SIVA é exclusiva para o perfil Administrador. O restante do painel para o seu perfil está em construção.'}

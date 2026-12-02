@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Check, Copy, KeyRound, TriangleAlert } from 'lucide-react';
+import { Check, Copy, KeyRound } from 'lucide-react';
 
+import { AlertMessage } from '../../../../components/ui/AlertMessage';
 import { Button } from '../../../../components/ui/Button';
+import { Card } from '../../../../components/ui/Card';
 import { Modal } from '../../../../components/ui/Modal';
 
 interface DeviceTokenDialogProps {
@@ -44,23 +46,19 @@ export function DeviceTokenDialog({ open, token, espId, onClose }: DeviceTokenDi
       footer={<Button onClick={onClose}>Entendi, já copiei</Button>}
     >
       <div className="space-y-4">
-        <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <p className="leading-relaxed">
-            Este token é exibido <strong>uma única vez</strong>. O servidor guarda apenas o hash
-            SHA-256 dele — se for perdido, é preciso recriar o dispositivo.
-          </p>
-        </div>
+        <AlertMessage tone="warning">
+          Este token é exibido <strong className="font-semibold">uma única vez</strong>. O servidor
+          guarda apenas o hash SHA-256 dele — se for perdido, é preciso recriar o dispositivo.
+        </AlertMessage>
 
         <div>
-          <p className="mb-1.5 text-sm font-medium text-slate-700">Token (header X-Token)</p>
+          <p className="mb-1 text-sm font-medium text-ink-secondary">Token (header X-Token)</p>
           <div className="flex items-center gap-2">
-            <code className="min-w-0 flex-1 break-all rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-xs text-slate-900">
+            <code className="min-w-0 flex-1 break-all rounded-sm border border-line-strong bg-paper3 px-2.5 py-2 font-mono text-sm text-ink">
               {token ?? '—'}
             </code>
             <Button
-              type="button"
-              variant="outline"
+              variant="secondary"
               onClick={() => void handleCopy()}
               disabled={!token}
               aria-label="Copiar token"
@@ -80,18 +78,18 @@ export function DeviceTokenDialog({ open, token, espId, onClose }: DeviceTokenDi
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
-          <p className="flex items-center gap-1.5 font-semibold text-slate-700">
+        <Card padding="sm" as="div">
+          <p className="flex items-center gap-1.5 text-sm font-medium text-ink">
             <KeyRound className="size-3.5" aria-hidden="true" />
             Como configurar
           </p>
-          <pre className="mt-2 overflow-x-auto font-mono text-[11px] leading-relaxed">
+          <pre className="mt-2 overflow-x-auto font-mono text-xs leading-relaxed text-ink-secondary">
             {`curl -X POST ${'{API}'}/api/readings \\
   -H "X-Token: ${token ?? '<token>'}" \\
   -H "Content-Type: application/json" \\
   -d '{ "esp_id": "${espId ?? 'esp_01'}", "sensor_id": "sensor_01", "vazao": 12.5 }'`}
           </pre>
-        </div>
+        </Card>
       </div>
     </Modal>
   );

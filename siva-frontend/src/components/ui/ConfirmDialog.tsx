@@ -1,4 +1,4 @@
-import { LoaderCircle, TriangleAlert } from 'lucide-react';
+import { TriangleAlert } from 'lucide-react';
 
 import { Button } from './Button';
 import { Modal } from './Modal';
@@ -34,27 +34,20 @@ export function ConfirmDialog({
       size="sm"
       footer={
         <>
-          <Button variant="outline" onClick={onCancel} disabled={isLoading}>
+          <Button variant="secondary" onClick={onCancel} disabled={isLoading}>
             {cancelLabel}
           </Button>
-          <Button variant="danger" onClick={onConfirm} disabled={isLoading}>
-            {isLoading ? (
-              <>
-                <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-                Processando…
-              </>
-            ) : (
-              confirmLabel
-            )}
+          <Button variant="danger" onClick={onConfirm} loading={isLoading}>
+            {isLoading ? 'Processando…' : confirmLabel}
           </Button>
         </>
       }
     >
       <div className="flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
-          <TriangleAlert className="size-5" aria-hidden="true" />
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-tag-red-bg text-tag-red-text">
+          <TriangleAlert className="size-4" aria-hidden="true" />
         </span>
-        <p className="text-sm leading-relaxed text-slate-600">{description}</p>
+        <p className="text-base text-ink-secondary">{description}</p>
       </div>
     </Modal>
   );

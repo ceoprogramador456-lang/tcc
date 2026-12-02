@@ -36,9 +36,9 @@ export function FeaturesSection() {
                 <div className="siva-dashboard__plot">
                   <div className="siva-dashboard__plot-grid"/>
                   <svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100">
-                    <defs><linearGradient id="siva-chart-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#37b9fa" stopOpacity=".4"/><stop offset="1" stopColor="#37b9fa" stopOpacity="0"/></linearGradient></defs>
+                    <defs><linearGradient id="siva-chart-fill" x1="0" x2="0" y1="0" y2="1"><stop className="siva-dashboard__stop-top" offset="0" /><stop className="siva-dashboard__stop-bottom" offset="1" /></linearGradient></defs>
                     <polygon points={`0,100 ${polyline} 100,100`} fill="url(#siva-chart-fill)" />
-                    <polyline className="siva-dashboard__wave" points={polyline} fill="none" stroke="#43c4ff" strokeWidth="1.15" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+                    <polyline className="siva-dashboard__wave" points={polyline} fill="none" strokeWidth="1.15" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
                   </svg>
                 </div>
                 <div className="siva-dashboard__hours"><span>06:00</span><span>09:00</span><span>12:00</span><span>15:00</span><span>18:00</span></div>

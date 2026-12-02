@@ -89,6 +89,7 @@ function SectorFormDialogBody({
 
   return (
     <Modal
+      placement="right"
       open={open}
       onClose={onClose}
       title={isEditing ? 'Editar setor' : 'Novo setor'}
@@ -100,10 +101,10 @@ function SectorFormDialogBody({
       size="sm"
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={isSaving}>
+          <Button variant="secondary" onClick={onClose} disabled={isSaving}>
             Cancelar
           </Button>
-          <Button onClick={() => void handleSubmit()} disabled={isSaving}>
+          <Button onClick={() => void handleSubmit()} loading={isSaving}>
             {isSaving ? 'Salvando…' : isEditing ? 'Salvar alterações' : 'Cadastrar setor'}
           </Button>
         </>

@@ -108,6 +108,7 @@ function UserFormDialogBody({ open, user, companies, onClose, onSubmit }: UserFo
 
   return (
     <Modal
+      placement="right"
       open={open}
       onClose={() => {
         if (!isSaving) onClose();
@@ -120,10 +121,10 @@ function UserFormDialogBody({ open, user, companies, onClose, onSubmit }: UserFo
       }
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={isSaving}>
+          <Button variant="secondary" onClick={onClose} disabled={isSaving}>
             Cancelar
           </Button>
-          <Button type="submit" form={formId} disabled={isSaving}>
+          <Button type="submit" form={formId} loading={isSaving}>
             {isSaving ? 'Salvando…' : isEditing ? 'Salvar alterações' : 'Cadastrar usuário'}
           </Button>
         </>

@@ -32,6 +32,8 @@ export function CinematicIntro({ replayToken, onFinished }: CinematicIntroProps)
 
   useEffect(() => {
     if (replayToken === 0) return;
+    // Movimento reduzido: o replay não abre a abertura nem trava a rolagem.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     setScene('fall');
     setVideoFailed(false);
     setVisible(true);

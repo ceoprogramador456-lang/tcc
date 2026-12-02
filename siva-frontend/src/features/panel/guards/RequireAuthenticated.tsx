@@ -19,7 +19,7 @@ export function RequireAuthenticated({ children }: RequireAuthenticatedProps) {
 
   if (status === 'loading') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-shell">
         <LoadingBlock label="Verificando sua sessão…" minHeight="12rem" />
       </div>
     );

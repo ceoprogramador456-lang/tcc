@@ -12,7 +12,7 @@ import '../features/landing/landing-cinematic.css';
 export default function LandingPage() {
   const [replayToken, setReplayToken] = useState(0);
   return (
-    <div className="siva-site">
+    <div className="siva-site dark">
       <a href="#visao" className="siva-skip-link">Pular para o conteúdo</a>
       <CinematicIntro replayToken={replayToken} />
       <SiteHeader />
