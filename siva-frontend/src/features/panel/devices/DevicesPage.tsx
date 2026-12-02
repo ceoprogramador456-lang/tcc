@@ -1,16 +1,20 @@
 import { useState } from 'react';
-import { Pencil, Plus, Radio, RefreshCw, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Radio, RefreshCw, Trash2, Waypoints } from 'lucide-react';
 
 import { AlertMessage } from '../../../components/ui/AlertMessage';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
+import { Card } from '../../../components/ui/Card';
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog';
 import { DataTable } from '../../../components/ui/DataTable';
 import type { DataTableColumn } from '../../../components/ui/DataTable';
 import { EmptyState } from '../../../components/ui/EmptyState';
-import { LoadingBlock } from '../../../components/ui/LoadingBlock';
+import { IconButton } from '../../../components/ui/IconButton';
+import { NativeSelect } from '../../../components/ui/NativeSelect';
 import { Pagination } from '../../../components/ui/Pagination';
-import { SelectField } from '../../../components/ui/FormField';
+import { RecordChip } from '../../../components/ui/RecordChip';
+import { RecordListHeader } from '../../../components/ui/RecordListHeader';
+import { fieldLabelStyles } from '../../../components/ui/form-styles';
 import { useAsyncData } from '../../../hooks/use-async-data';
 import { deviceService } from '../../../services/devices/device.service';
 import { sectorService } from '../../../services/sectors/sector.service';
@@ -115,16 +119,11 @@ export default function DevicesPage() {
       key: 'espId',
       header: 'Dispositivo',
       render: (device) => (
-        <div className="flex items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-siva-50 text-bright-teal-blue">
-            <Radio className="size-4" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <p className="truncate font-mono text-sm font-semibold text-slate-900">
-              {device.espId}
-            </p>
-            <p className="truncate text-xs text-slate-500">{device.descricao ?? 'Sem descrição'}</p>
-          </div>
+        <div className="min-w-0">
+          <RecordChip label={device.espId} />
+          <p className="mt-0.5 truncate text-sm font-normal text-ink-tertiary">
+            {device.descricao ?? 'Sem descrição'}
+          </p>
         </div>
       ),
     },
@@ -132,7 +131,9 @@ export default function DevicesPage() {
       key: 'setor',
       header: 'Setor',
       render: (device) => (
-        <span>{sectorName.get(device.setorId) ?? `Setor #${device.setorId}`}</span>
+        <span className="font-normal text-ink-secondary">
+          {sectorName.get(device.setorId) ?? `Setor #${device.setorId}`}
+        </span>
       ),
     },
     {
@@ -140,10 +141,10 @@ export default function DevicesPage() {
       header: 'Comunicação',
       render: (device) => (
         <div className="flex flex-col items-start gap-1">
-          <Badge tone={device.online ? 'success' : 'warning'}>
+          <Badge tone={device.online ? 'success' : 'neutral'} dot>
             {device.online ? 'Online' : 'Offline'}
           </Badge>
-          <span className="text-xs text-slate-500">
+          <span className="text-sm font-normal text-ink-tertiary">
             {device.ultimoContato
               ? `Último contato ${formatDateTime(device.ultimoContato)}`
               : 'Nunca reportou'}
@@ -154,7 +155,9 @@ export default function DevicesPage() {
     {
       key: 'criadoEm',
       header: 'Cadastrado em',
-      render: (device) => <span className="text-slate-500">{formatDateTime(device.criadoEm)}</span>,
+      render: (device) => (
+        <span className="font-normal text-ink-tertiary">{formatDateTime(device.criadoEm)}</span>
+      ),
     },
     {
       key: 'acoes',
@@ -163,28 +166,25 @@ export default function DevicesPage() {
       render: (device) =>
         canWrite ? (
           <div className="flex items-center justify-end gap-1">
-            <button
-              type="button"
+            <IconButton
+              aria-label={`Editar ${device.espId}`}
+              title="Editar"
               onClick={() => {
                 setEditing(device);
                 setActionError(null);
                 setIsFormOpen(true);
               }}
-              className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-siva-50 hover:text-bright-teal-blue"
-              aria-label={`Editar ${device.espId}`}
-              title="Editar"
             >
               <Pencil className="size-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setDeviceToDelete(device)}
-              className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
+            </IconButton>
+            <IconButton
+              tone="danger"
               aria-label={`Excluir ${device.espId}`}
               title="Excluir"
+              onClick={() => setDeviceToDelete(device)}
             >
               <Trash2 className="size-4" aria-hidden="true" />
-            </button>
+            </IconButton>
           </div>
         ) : null,
     },
@@ -199,7 +199,7 @@ export default function DevicesPage() {
         showScopeSelector
         actions={
           <>
-            <Button variant="outline" onClick={reload} disabled={isLoading}>
+            <Button variant="secondary" onClick={reload} disabled={isLoading}>
               <RefreshCw
                 className={isLoading ? 'size-4 animate-spin' : 'size-4'}
                 aria-hidden="true"
@@ -222,7 +222,7 @@ export default function DevicesPage() {
         }
       />
 
-      <div className="space-y-4 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-10">
         {actionError ? <AlertMessage tone="danger">{actionError}</AlertMessage> : null}
         {actionSuccess ? <AlertMessage tone="success">{actionSuccess}</AlertMessage> : null}
         {error ? (
@@ -231,57 +231,66 @@ export default function DevicesPage() {
           </AlertMessage>
         ) : null}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <SelectField
-              name="filtroSetor"
-              label="Setor"
-              value={filterSetorId}
-              onChange={(value) => {
-                setFilterSetorId(value);
-                setPage(1);
-              }}
-              placeholder="Todos os setores"
-              options={(sectors?.items ?? []).map((sector) => ({
-                value: String(sector.id),
-                label: sector.nome,
-              }))}
+        <Card flat padding="none">
+          <div>
+            <RecordListHeader
+              title="Todos os dispositivos"
+              count={isLoading ? undefined : data?.meta.total}
+              icon={Waypoints}
             />
+          </div>
 
-            <div className="flex items-end">
-              <Button
-                variant="outline"
-                className="w-full"
-                disabled={filterSetorId === ''}
-                onClick={() => {
-                  setFilterSetorId('');
+          <div className="flex flex-wrap items-end gap-3 px-3 pb-3">
+            <div className="min-w-40 flex-1 sm:flex-none">
+              <label htmlFor="filtro-setor" className={fieldLabelStyles}>
+                Setor
+              </label>
+              <NativeSelect
+                id="filtro-setor"
+                name="filtroSetor"
+                value={filterSetorId}
+                onChange={(event) => {
+                  setFilterSetorId(event.target.value);
                   setPage(1);
                 }}
               >
-                Limpar filtros
-              </Button>
+                <option value="">Todos os setores</option>
+                {(sectors?.items ?? []).map((sector) => (
+                  <option key={sector.id} value={String(sector.id)}>
+                    {sector.nome}
+                  </option>
+                ))}
+              </NativeSelect>
             </div>
-          </div>
-        </section>
 
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          {isLoading && !data ? (
-            <LoadingBlock label="Carregando dispositivos…" />
-          ) : (
-            <DataTable
-              columns={columns}
-              rows={data?.items ?? []}
-              rowKey={(device) => device.id}
-              caption="Dispositivos ESP32 cadastrados"
-              empty={
-                <EmptyState
-                  icon={Radio}
-                  title="Nenhum dispositivo encontrado"
-                  description="Cadastre um dispositivo e vincule seus sensores para receber leituras de vazão."
-                />
-              }
-            />
-          )}
+            <Button
+              variant="secondary"
+              disabled={filterSetorId === ''}
+              onClick={() => {
+                setFilterSetorId('');
+                setPage(1);
+              }}
+            >
+              Limpar filtros
+            </Button>
+          </div>
+
+          <DataTable
+            loading={isLoading && !data}
+            loadingLabel="Carregando dispositivos…"
+            selectable
+            columns={columns}
+            rows={data?.items ?? []}
+            rowKey={(device) => device.id}
+            caption="Dispositivos ESP32 cadastrados"
+            empty={
+              <EmptyState
+                icon={Radio}
+                title="Nenhum dispositivo encontrado"
+                description="Cadastre um dispositivo e vincule seus sensores para receber leituras de vazão."
+              />
+            }
+          />
 
           {data ? (
             <Pagination
@@ -292,7 +301,7 @@ export default function DevicesPage() {
               onPageChange={setPage}
             />
           ) : null}
-        </div>
+        </Card>
       </div>
 
       <DeviceFormDialog

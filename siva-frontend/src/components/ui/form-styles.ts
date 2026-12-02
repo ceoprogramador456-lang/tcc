@@ -1,20 +1,22 @@
 import { cn } from '../../utils/cn';
 
-/* Campos de formulário — tema claro (área administrativa). */
+/* Campos de formulário (Trama DS): 32 px de altura, raio 4 px, borda de 1 px e foco na cor de ação. */
 
-export const fieldLabelStyles = 'mb-1.5 block text-sm font-medium text-slate-700';
+export const fieldLabelStyles = 'mb-1 block text-sm font-medium text-ink-secondary';
 
 export const fieldBaseStyles =
-  'w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500';
+  'w-full rounded-sm border bg-paper px-2.5 text-base text-ink transition-colors duration-fast placeholder:text-ink-light focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-paper3 disabled:text-ink-tertiary read-only:bg-paper2';
 
-export const fieldStyles = (hasError: boolean): string =>
+/** `multiline`: área de texto, que cresce em altura; os demais campos têm 32 px. */
+export const fieldStyles = (hasError: boolean, multiline = false): string =>
   cn(
     fieldBaseStyles,
+    multiline ? 'py-1.5' : 'h-8',
     hasError
-      ? 'border-red-400 focus:border-red-500 focus:ring-red-500/25'
-      : 'border-slate-300 focus:border-bright-teal-blue focus:ring-bright-teal-blue/30',
+      ? 'border-danger-border focus:border-danger-text focus:ring-danger-bg'
+      : 'border-line-strong focus:border-accent-border focus:ring-accent-subtle',
   );
 
-export const fieldErrorStyles = 'mt-1.5 text-xs font-medium text-red-600';
+export const fieldErrorStyles = 'mt-1 text-sm font-medium text-danger-text';
 
-export const fieldHintStyles = 'mt-1.5 text-xs text-slate-500';
+export const fieldHintStyles = 'mt-1 text-sm text-ink-tertiary';

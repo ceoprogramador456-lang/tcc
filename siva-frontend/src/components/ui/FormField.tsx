@@ -2,6 +2,7 @@ import { useId } from 'react';
 
 import { cn } from '../../utils/cn';
 import { fieldErrorStyles, fieldHintStyles, fieldLabelStyles, fieldStyles } from './form-styles';
+import { NativeSelect } from './NativeSelect';
 
 interface BaseFieldProps {
   label: string;
@@ -47,7 +48,7 @@ export function InputField({
     <div className={className}>
       <label htmlFor={id} className={fieldLabelStyles}>
         {label}
-        {required ? <span className="ml-0.5 text-red-500">*</span> : null}
+        {required ? <span className="ml-0.5 text-danger-text">*</span> : null}
       </label>
 
       <input
@@ -106,25 +107,18 @@ export function SelectField({
     <div className={className}>
       <label htmlFor={id} className={fieldLabelStyles}>
         {label}
-        {required ? <span className="ml-0.5 text-red-500">*</span> : null}
+        {required ? <span className="ml-0.5 text-danger-text">*</span> : null}
       </label>
 
-      <select
+      <NativeSelect
         id={id}
         name={name}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
         required={required}
-        aria-invalid={error ? true : undefined}
+        hasError={Boolean(error)}
         aria-describedby={cn(error ? errorId : undefined, hint ? hintId : undefined) || undefined}
-        className={cn(fieldStyles(Boolean(error)), 'appearance-none bg-white pr-9')}
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
-          backgroundRepeat: 'no-repeat',
-          backgroundPosition: 'right 0.75rem center',
-        }}
       >
         {placeholder ? (
           <option value="" disabled={required}>
@@ -136,7 +130,7 @@ export function SelectField({
             {option.label}
           </option>
         ))}
-      </select>
+      </NativeSelect>
 
       {error ? (
         <p id={errorId} className={fieldErrorStyles}>
@@ -176,7 +170,7 @@ export function TextAreaField({
     <div className={className}>
       <label htmlFor={id} className={fieldLabelStyles}>
         {label}
-        {required ? <span className="ml-0.5 text-red-500">*</span> : null}
+        {required ? <span className="ml-0.5 text-danger-text">*</span> : null}
       </label>
 
       <textarea
@@ -190,7 +184,7 @@ export function TextAreaField({
         rows={rows}
         aria-invalid={error ? true : undefined}
         aria-describedby={cn(error ? errorId : undefined, hint ? hintId : undefined) || undefined}
-        className={cn(fieldStyles(Boolean(error)), 'resize-y')}
+        className={cn(fieldStyles(Boolean(error), true), 'resize-y')}
       />
 
       {error ? (
@@ -234,9 +228,9 @@ export function CheckboxField({
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
-        className="size-4 rounded border-slate-300 text-bright-teal-blue focus:ring-bright-teal-blue/40"
+        className="size-4 rounded-xs border-line-strong accent-accent"
       />
-      <label htmlFor={id} className="text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="text-base text-ink">
         {label}
       </label>
     </div>

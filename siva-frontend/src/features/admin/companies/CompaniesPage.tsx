@@ -4,12 +4,15 @@ import { Building, Eye, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 
 import { AlertMessage } from '../../../components/ui/AlertMessage';
 import { Button } from '../../../components/ui/Button';
+import { Card } from '../../../components/ui/Card';
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog';
 import { DataTable } from '../../../components/ui/DataTable';
 import type { DataTableColumn } from '../../../components/ui/DataTable';
 import { EmptyState } from '../../../components/ui/EmptyState';
-import { LoadingBlock } from '../../../components/ui/LoadingBlock';
+import { IconButton } from '../../../components/ui/IconButton';
 import { Pagination } from '../../../components/ui/Pagination';
+import { RecordChip } from '../../../components/ui/RecordChip';
+import { RecordListHeader } from '../../../components/ui/RecordListHeader';
 import { useAsyncData } from '../../../hooks/use-async-data';
 import { companyService } from '../../../services/companies/company.service';
 import type { Company, CreateCompanyPayload } from '../../../types/company';
@@ -20,6 +23,9 @@ import { useAdminLayout } from '../layout/admin-layout-context';
 import { CompanyFormDialog } from './components/CompanyFormDialog';
 
 const PAGE_SIZE = 10;
+
+const ICON_LINK_STYLES =
+  'inline-flex size-8 shrink-0 items-center justify-center rounded-sm text-ink-tertiary transition-colors duration-fast hover:bg-hover hover:text-ink';
 
 export default function CompaniesPage() {
   const { openMenu } = useAdminLayout();
@@ -91,24 +97,21 @@ export default function CompaniesPage() {
     {
       key: 'nome',
       header: 'Empresa',
-      render: (company) => (
-        <div className="flex items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-siva-50 text-bright-teal-blue">
-            <Building className="size-4" aria-hidden="true" />
-          </span>
-          <span className="font-semibold text-slate-900">{company.nome}</span>
-        </div>
-      ),
+      render: (company) => <RecordChip label={company.nome} />,
     },
     {
       key: 'cnpj',
       header: 'CNPJ',
-      render: (company) => <span className="font-mono text-xs">{company.cnpj ?? '—'}</span>,
+      render: (company) => (
+        <span className="font-mono text-sm font-normal text-ink-secondary">{company.cnpj ?? '—'}</span>
+      ),
     },
     {
       key: 'criadoEm',
       header: 'Cadastrada em',
-      render: (company) => <span className="text-slate-500">{formatDate(company.criadoEm)}</span>,
+      render: (company) => (
+        <span className="font-normal text-ink-tertiary">{formatDate(company.criadoEm)}</span>
+      ),
     },
     {
       key: 'acoes',
@@ -118,30 +121,27 @@ export default function CompaniesPage() {
         <div className="flex items-center justify-end gap-1">
           <Link
             to={`/admin/empresas/${company.id}`}
-            className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-siva-50 hover:text-bright-teal-blue"
+            className={ICON_LINK_STYLES}
             aria-label={`Ver detalhes de ${company.nome}`}
             title="Ver detalhes"
           >
             <Eye className="size-4" aria-hidden="true" />
           </Link>
-          <button
-            type="button"
-            onClick={() => handleOpenEdit(company)}
-            className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-siva-50 hover:text-bright-teal-blue"
+          <IconButton
             aria-label={`Editar ${company.nome}`}
             title="Editar"
+            onClick={() => handleOpenEdit(company)}
           >
             <Pencil className="size-4" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setCompanyToDelete(company)}
-            className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
+          </IconButton>
+          <IconButton
+            tone="danger"
             aria-label={`Excluir ${company.nome}`}
             title="Excluir"
+            onClick={() => setCompanyToDelete(company)}
           >
             <Trash2 className="size-4" aria-hidden="true" />
-          </button>
+          </IconButton>
         </div>
       ),
     },
@@ -155,11 +155,8 @@ export default function CompaniesPage() {
         onOpenMenu={openMenu}
         actions={
           <>
-            <Button variant="outline" onClick={reload} disabled={isLoading}>
-              <RefreshCw
-                className={isLoading ? 'size-4 animate-spin' : 'size-4'}
-                aria-hidden="true"
-              />
+            <Button variant="secondary" onClick={reload} loading={isLoading}>
+              <RefreshCw className="size-4" aria-hidden="true" />
               Atualizar
             </Button>
             <Button onClick={handleOpenCreate}>
@@ -170,7 +167,7 @@ export default function CompaniesPage() {
         }
       />
 
-      <div className="space-y-4 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-10">
         {actionError ? <AlertMessage tone="danger">{actionError}</AlertMessage> : null}
         {actionSuccess ? <AlertMessage tone="success">{actionSuccess}</AlertMessage> : null}
         {error ? (
@@ -179,30 +176,37 @@ export default function CompaniesPage() {
           </AlertMessage>
         ) : null}
 
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          {isLoading && !data ? (
-            <LoadingBlock label="Carregando empresas…" />
-          ) : (
-            <DataTable
-              columns={columns}
-              rows={data?.items ?? []}
-              rowKey={(company) => company.id}
-              caption="Empresas cadastradas"
-              empty={
-                <EmptyState
-                  icon={Building}
-                  title="Nenhuma empresa cadastrada"
-                  description="Cadastre a primeira empresa para começar a gerenciar usuários e sensores."
-                  action={
-                    <Button onClick={handleOpenCreate}>
-                      <Plus className="size-4" aria-hidden="true" />
-                      Cadastrar empresa
-                    </Button>
-                  }
-                />
-              }
+        <Card flat padding="none">
+          <div>
+            <RecordListHeader
+              title="Todas as empresas"
+              count={isLoading ? undefined : data?.meta.total}
+              icon={Building}
             />
-          )}
+          </div>
+
+          <DataTable
+            loading={isLoading && !data}
+            loadingLabel="Carregando empresas…"
+            selectable
+            columns={columns}
+            rows={data?.items ?? []}
+            rowKey={(company) => company.id}
+            caption="Empresas cadastradas"
+            empty={
+              <EmptyState
+                icon={Building}
+                title="Nenhuma empresa cadastrada"
+                description="Cadastre a primeira empresa para começar a gerenciar usuários e sensores."
+                action={
+                  <Button variant="secondary" onClick={handleOpenCreate}>
+                    <Plus className="size-4" aria-hidden="true" />
+                    Cadastrar empresa
+                  </Button>
+                }
+              />
+            }
+          />
 
           {data ? (
             <Pagination
@@ -213,7 +217,7 @@ export default function CompaniesPage() {
               onPageChange={setPage}
             />
           ) : null}
-        </div>
+        </Card>
       </div>
 
       <CompanyFormDialog
